@@ -408,14 +408,15 @@ ab.style.width = ((state.loopB - state.loopA + 1) / 28) * 100 + '%';
 ab.style.opacity = state.abLoop ? '1' : '0.45';
 } else ab.style.display = 'none';
 }
-  function updateTuningUI() {
-    $('triadNotesReadout').textContent = getTriadIntervals().map(iv => spellPitchClass((state.rootPc + iv) % 12, iv === 0 ? 0 : (iv === 3 ? 2 : 4)).label).join(' - ');
-    $('rootReadout').textContent = 'Active Root: ' + ROOT_SPECS.at(state.rootPc).label;
-    const tonic = 48 + state.rootPc + ((MODES[state.mode].hypo && state.hypoOctaveUp) ? 12 : 0);
-    $('tuningReadout').textContent = 'Tonic Frequency: ' + midiToName(tonic, 0) + ' = ' + midiToFreq(tonic).toFixed(2) + ' Hz | ' + state.temperament + ' Temperament (A4 = 440 Hz)';
-    updateLiveNotes(null);
-    if (isHolding) startHoldNotes();
-  }
+function updateTuningUI() {
+  $('triadNotesReadout').textContent = getTriadIntervals().map(iv => spellPitchClass((state.rootPc + iv) % 12, iv === 0 ? 0 : (iv === 3 ? 2 : 4)).label).join(' - ');
+  $('rootReadout').textContent = 'Active Root: ' + ROOT_SPECS.at(state.rootPc).label;
+  const tonic = 48 + state.rootPc + ((MODES[state.mode].hypo && state.hypoOctaveUp) ? 12 : 0);
+  $('tuningReadout').textContent = 'Tonic Frequency: ' + midiToName(tonic, 0) + ' = ' + midiToFreq(tonic).toFixed(2) + ' Hz | ' + state.temperament + ' Temperament (A4 = 440 Hz)';
+  updateLiveNotes(null);
+  if (isHolding) startHoldNotes();
+}
+
 function renderVoicesUI() {
 const list = $('voiceList');
 list.innerHTML = '';
