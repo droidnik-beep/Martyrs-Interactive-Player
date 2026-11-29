@@ -417,35 +417,44 @@ function updateTuningUI() {
   if (isHolding) startHoldNotes();
 }
 
-function renderVoicesUI() {
-const list = $('voiceList');
-list.innerHTML = '';
-state.voices.forEach((v, idx) => {
-if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
-if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
-const strip = document.createElement('div');
-strip.className = 'voice-strip';
-strip.innerHTML = <div><div class="voice-name">${v.name}</div><span class="note-pill" id="notePill_${idx}">Bb3</span></div> <div class="toolbar-row"><button type="button" class="${v.solo ? 'warn active' : ''}" data-act="solo" data-idx="${idx}">S</button></div> <select data-act="inst" data-idx="${idx}">${INSTRUMENTS.map(ins =><option value="${ins}" ${v.instrument === ins ? 'selected' : ''}>${ins}).join('')}</select> <div class="slider-group"><span>Volume: <strong id="volLbl_${idx}">${Math.round(v.vol * 100)}%</strong></span><input type="range" min="0" max="100" value="${Math.round(v.vol * 100)}" data-act="vol" data-idx="${idx}" /></div> <div class="slider-group"><span>Pan: <strong id="panLbl_${idx}">${v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100))}</strong></span><input type="range" min="-100" max="100" value="${Math.round(v.pan * 100)}" data-act="pan" data-idx="${idx}" /></div> <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;"><span style="font-size:0.78rem;color:var(--muted);">Oct:</span><select data-act="oct" data-idx="${idx}">${Array.of(-2, -1, 0, 1, 2).map(o => <option value="${o}" ${v.oct === o ? 'selected' : ''}>${o > 0 ? '+' + o : o}).join('')}</select></div>;
-list.appendChild(strip);
-});
-list.querySelectorAll('[data-act]').forEach(el => {
-const idx = Number(el.dataset.idx), act = el.dataset.act;
-if (act === 'solo') el.onclick = () => { state.voices.at(idx).solo = !state.voices.at(idx).solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-else if (act === 'inst') el.onchange = () => { state.voices.at(idx).instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-else if (act === 'vol') el.oninput = () => {
-state.voices.at(idx).vol = Number(el.value) / 100;
-$('volLbl_' + idx).textContent = el.value + '%';
-if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.at(4).vol * 0.55), audioCtx.currentTime, 0.04);
-};
-else if (act === 'pan') el.oninput = () => {
-const val = Number(el.value) / 100; state.voices.at(idx).pan = val;
-$('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
-if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
-};
-else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-});
-refreshRestIndicators();
-}
+  function renderVoicesUI() {
+    const list = $('voiceList');
+    list.innerHTML = '';
+    state.voices.forEach((v, idx) => {
+      if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
+      if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
+      const strip = document.createElement('div');
+      strip.className = 'voice-strip';
+      const instOpts = INSTRUMENTS.map(ins => '<option value="' + ins + '"' + (v.instrument === ins ? ' selected' : '') + '>' + ins + '</option>').join('');
+      const octOpts = Array.of(-2, -1, 0, 1, 2).map(o => '<option value="' + o + '"' + (v.oct === o ? ' selected' : '') + '>' + (o > 0 ? '+' + o : o) + '</option>').join('');
+      const panStr = v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100));
+      strip.innerHTML =
+        '<div><div class="voice-name">' + v.name + '</div><span class="note-pill" id="notePill_' + idx + '">Bb3</span></div>' +
+        '<div class="toolbar-row"><button type="button" class="' + (v.solo ? 'warn active' : '') + '" data-act="solo" data-idx="' + idx + '">S</button></div>' +
+        '<select data-act="inst" data-idx="' + idx + '">' + instOpts + '</select>' +
+        '<div class="slider-group"><span>Volume: <strong id="volLbl_' + idx + '">' + Math.round(v.vol * 100) + '%</strong></span><input type="range" min="0" max="100" value="' + Math.round(v.vol * 100) + '" data-act="vol" data-idx="' + idx + '" /></div>' +
+        '<div class="slider-group"><span>Pan: <strong id="panLbl_' + idx + '">' + panStr + '</strong></span><input type="range" min="-100" max="100" value="' + Math.round(v.pan * 100) + '" data-act="pan" data-idx="' + idx + '" /></div>' +
+        '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;"><span style="font-size:0.78rem;color:var(--muted);">Oct:</span><select data-act="oct" data-idx="' + idx + '">' + octOpts + '</select></div>';
+      list.appendChild(strip);
+    });
+    list.querySelectorAll('[data-act]').forEach(el => {
+      const idx = Number(el.dataset.idx), act = el.dataset.act;
+      if (act === 'solo') el.onclick = () => { state.voices.at(idx).solo = !state.voices.at(idx).solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
+      else if (act === 'inst') el.onchange = () => { state.voices.at(idx).instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
+      else if (act === 'vol') el.oninput = () => {
+        state.voices.at(idx).vol = Number(el.value) / 100;
+        $('volLbl_' + idx).textContent = el.value + '%';
+        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.at(4).vol * 0.55), audioCtx.currentTime, 0.04);
+      };
+      else if (act === 'pan') el.oninput = () => {
+        const val = Number(el.value) / 100; state.voices.at(idx).pan = val;
+        $('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
+        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
+      };
+      else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
+    });
+    refreshRestIndicators();
+  }
 function renderRootGrid() {
 const grid = $('rootGrid'); grid.innerHTML = '';
 ROOT_SPECS.forEach(spec => {
