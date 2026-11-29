@@ -341,12 +341,12 @@ if (continuous) {
 env.gain.linearRampToValueAtTime(peakGain, startTime + attack);
 } else {
 env.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(attack, duration * 0.45));
-const holdEnd = Math.max(startTime + attack, startTime + duration);
-env.gain.setValueAtTime(peakGain * 0.94, holdEnd);
-env.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
-}
-return { nodes, env, panner };
-}
+      const holdEnd = Math.max(startTime + attack, startTime + duration);
+      env.gain.setValueAtTime(peakGain * 0.94, holdEnd);
+      env.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
+    }
+    return { nodes, env, panner };
+  }
 function stopDrone() {
 if (!activeDroneState || !audioCtx) { activeDroneState = null; return; }
 const d = activeDroneState; activeDroneState = null;
