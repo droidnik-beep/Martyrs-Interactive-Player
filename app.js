@@ -632,7 +632,8 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
       try { applyStateObj(JSON.parse(raw.startsWith('MARTYRS1:') ? decodeURIComponent(escape(atob(raw.slice(9)))) : raw)); $('codeModal').classList.remove('open'); showToast('Preset loaded!'); } catch { showToast('Invalid preset code'); }
     };
 
-$('btnSaveJson').onclick = () => downloadBlob(new Blob(Array.of(JSON.stringify(state, null, 2)), { type: 'application/json' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.json);
+$('btnSaveJson').onclick = () => downloadBlob(new Blob(Array.of(JSON.stringify(state, null, 2)), { type: 'application/json' }), 'martyrs-' + ROOT_SPECS.at(state.rootPc).label + '-' + state.mode + '.json');
+
 $('btnLoadJson').onclick = () => $('fileJsonInput').click();
 $('fileJsonInput').onchange = (e) => {
 const f = e.target.files.item(0); if (!f) return;
