@@ -119,6 +119,17 @@
     return below.at(Math.min(pos - 1, below.length - 1)) || targetMidi - 12;
   }
 
+  const M2_PATTERN = Array.of(
+    { deg: 0, oct: 0 }, { deg: 0, oct: 0 }, { deg: 0, oct: 0 }, { deg: 1, oct: 0 },
+    { deg: 0, oct: 0 }, { deg: 6, oct: -1 }, { deg: 0, oct: 0 }, { deg: 0, oct: 0 },
+    { deg: 4, oct: 0 }, { deg: 3, oct: 0 }, { deg: 2, oct: 0 }, { deg: 1, oct: 0 },
+    { deg: 0, oct: 0 }, { deg: 0, oct: 0 },
+    { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 4, oct: 0 }, { deg: 4, oct: 0 },
+    { deg: 3, oct: 0 }, { deg: 2, oct: 0 }, { deg: 1, oct: 0 }, { deg: 0, oct: 0 },
+    { deg: 0, oct: 0 }, { deg: 1, oct: 0 }, { deg: 2, oct: 0 }, { deg: 0, oct: 0 },
+    { deg: 6, oct: -1 }, { deg: 0, oct: 0 }
+  );
+
   function computeArrangement() {
     const modeObj = MODES[state.mode], scale = modeObj.intervals, isHypo = modeObj.hypo;
     const rootBase = 60 + state.rootPc + ((isHypo && state.hypoOctaveUp) ? 12 : 0);
@@ -129,8 +140,9 @@
     return MELODY_PATTERN.map((pat, i) => {
       const octOff = (isHypo && pat.deg >= 4 && pat.oct === 0) ? pat.oct - 1 : pat.oct;
       const m1Raw = rootBase + scale.at(pat.deg) + octOff * 12;
-      const m2Deg = (pat.deg - 2 + 7) % 7;
-      const m2Raw = rootBase + scale.at(m2Deg) + (pat.deg < 2 ? octOff - 1 : octOff) * 12;
+      const pat2 = M2_PATTERN.at(i);
+      const octOff2 = (isHypo && pat2.deg >= 4 && pat2.oct === 0) ? pat2.oct - 1 : pat2.oct;
+      const m2Raw = rootBase + scale.at(pat2.deg) + octOff2 * 12;
       return {
         stepIdx: i,
         m1: m1Raw + state.voices.at(0).oct * 12,
@@ -138,10 +150,11 @@
         t1: pickTintinnabuliNote(m1Raw, pool, state.t1Rule, state.t1Pos, i) + state.voices.at(2).oct * 12,
         t2: pickTintinnabuliNote(m1Raw, pool, state.t2Rule, state.t2Pos, i) + state.voices.at(3).oct * 12,
         dr: (rootBase - 24) + state.voices.at(4).oct * 12,
-        m1Deg: pat.deg, m2Deg, dur: getStepDurationSec(i)
+        m1Deg: pat.deg, m2Deg: pat2.deg, dur: getStepDurationSec(i)
       };
     });
   }
+
 
   function getOrderedStepIndices() {
     const arr = Array.from({ length: 28 }, (_, i) => i);
