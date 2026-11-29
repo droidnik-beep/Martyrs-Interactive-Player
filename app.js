@@ -291,14 +291,14 @@ if (!isHolding) {
 isHolding = true; wasPlayingBeforeHold = isPlaying;
 playSessionId++; clearTimeout(stepTimeoutId); isPlaying = false;
 startHoldNotes(); updateTransportUI(); updateLiveNotes(null);
-showToast(\u{1D110} Fermata Hold ON \u2014 Sustaining Step ${currentStep + 1});
+showToast('&#119056;' Fermata Hold ON \u2014 Sustaining Step ${currentStep + 1});
 } else {
 isHolding = false; stopHoldNotes(); updateTransportUI();
 if (wasPlayingBeforeHold) {
 wasPlayingBeforeHold = false; ensureAudio(); playSessionId++;
 isPlaying = true; isPaused = false; updateTransportUI();
 advanceOneStepAndSchedule(playSessionId);
-} else showToast('\u{1D110} Fermata Hold released');
+} else showToast(''&#119056;' Fermata Hold released');
 }
 }
 function startContinuousDrone(midi) {
