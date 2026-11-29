@@ -469,148 +469,169 @@ const url = URL.createObjectURL(blob), a = document.createElement('a');
 a.href = url; a.download = filename; a.click();
 setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function initControls() {
-renderRootGrid();
-$('btnMenuToggle').onclick = (e) => { e.stopPropagation(); $('exportMenu').classList.toggle('open'); };
-window.addEventListener('click', () => $('exportMenu').classList.remove('open'));
-const modeGrid = $('modeGrid');
-MODE_ORDER.forEach(m => {
-const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m;
-btn.className = m === state.mode ? 'active' : '';
-btn.onclick = () => { state.mode = m; modeGrid.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === m)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); };
-modeGrid.appendChild(btn);
-});
-$('btnHypoOct').onclick = () => {
-state.hypoOctaveUp = !state.hypoOctaveUp;
-$('btnHypoOct').textContent = Hypo +1 Oct: ${state.hypoOctaveUp ? 'ON' : 'OFF'};
-$('btnHypoOct').classList.toggle('active', state.hypoOctaveUp);
-updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr);
-};
-const setTriad = (q) => {
-state.triadQuality = q === 'fifth' ? 'fifth' : 'minor';
-$('btnTriadMinor').classList.toggle('active', state.triadQuality === 'minor');
-$('btnTriadFifth').classList.toggle('active', state.triadQuality === 'fifth');
-updateTuningUI();
-};
-$('btnTriadMinor').onclick = () => setTriad('minor');
-$('btnTriadFifth').onclick = () => setTriad('fifth');
-$('selTemperament').onchange = (e) => { state.temperament = e.target.value; updateTuningUI(); };
-$('btnPlay').onclick = handlePlay;
-$('btnPause').onclick = handlePause;
-$('btnStop').onclick = handleStop;
-$('btnFermataHold').onclick = toggleFermataHold;
-$('btnLoop').onclick = () => { state.loop = !state.loop; updateTransportUI(); };
-$('btnRetrograde').onclick = () => {
-state.retrograde = !state.retrograde;
-if ((!isPlaying && !isPaused) || (state.retrograde && currentStep === 0) || (!state.retrograde && currentStep === 27)) currentStep = getStartStep();
-updateTransportUI(); updateLiveNotes(null);
-};
-$('btnSetA').onclick = () => { state.loopA = currentStep; if (state.loopB <= state.loopA) state.loopB = 27; updateTransportUI(); showToast(Loop Start A: Step ${state.loopA + 1}); };
-$('btnSetB').onclick = () => { state.loopB = Math.max(state.loopA + 1, currentStep); updateTransportUI(); showToast(Loop End B: Step ${state.loopB + 1}); };
-$('btnAbLoop').onclick = () => { state.abLoop = !state.abLoop; if (!isPlaying && !isPaused) currentStep = getStartStep(); updateTransportUI(); updateLiveNotes(null); };
-$('btnClearAb').onclick = () => { state.abLoop = false; state.loopA = 6; state.loopB = 9; updateTransportUI(); showToast('A/B Loop reset to Steps 7\u201310'); };
-for (let i = 0; i < 28; i++) {
-const div = document.createElement('div');
-div.className = 'step-tick' + (PHRASE_STARTS.includes(i) ? ' phrase-start' : '');
-div.textContent = i + 1;
-$('stepTicks').appendChild(div);
-}
-let dragging = false;
-const seek = (e) => {
-const rect = $('timelineBar').getBoundingClientRect();
-currentStep = Math.floor(Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width)) * 28);
-updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes();
-};
-$('timelineBar').addEventListener('mousedown', (e) => { dragging = true; seek(e); });
-window.addEventListener('mousemove', (e) => { if (dragging) seek(e); });
-window.addEventListener('mouseup', () => { dragging = false; });
-const setTs = (ts) => {
-state.timeSignature = ts;
-$('btnTs44').classList.toggle('active', ts === '4/4');
-$('btnTs68').classList.toggle('active', ts === '6/8');
-$('patternHint').textContent = ts === '6/8' ? 'Active in 6/8' : 'Switch to 6/8 to hear alternating pattern';
-};
-$('btnTs44').onclick = () => setTs('4/4');
-$('btnTs68').onclick = () => setTs('6/8');
-const setPat = (p) => {
-state.compoundPattern = p;
-$('btnPatLongShort').classList.toggle('active', p === 'long-short');
-$('btnPatShortLong').classList.toggle('active', p === 'short-long');
-};
-$('btnPatLongShort').onclick = () => setPat('long-short');
-$('btnPatShortLong').onclick = () => setPat('short-long');
-$('rngSustain').oninput = () => { state.noteSustain = Number($('rngSustain').value); $('sustainVal').textContent = state.noteSustain + '%'; };
-const setTempo = (bpm) => { state.tempo = bpm; $('rngTempo').value = bpm; $('tempoVal').textContent = bpm + ' BPM'; };
-$('rngTempo').oninput = (e) => setTempo(Number(e.target.value));
-$('btnBpm27').onclick = () => setTempo(27);
-$('btnBpm54').onclick = () => setTempo(54);
-$('btnBpm108').onclick = () => setTempo(108);
-$('selT1Rule').onchange = (e) => { state.t1Rule = e.target.value; updateLiveNotes(null); if (isHolding) startHoldNotes(); };
-$('selT1Pos').onchange  = (e) => { state.t1Pos = Number(e.target.value); updateLiveNotes(null); if (isHolding) startHoldNotes(); };
-$('selT2Rule').onchange = (e) => { state.t2Rule = e.target.value; updateLiveNotes(null); if (isHolding) startHoldNotes(); };
-$('selT2Pos').onchange  = (e) => { state.t2Pos = Number(e.target.value); updateLiveNotes(null); if (isHolding) startHoldNotes(); };
-$('rngRevMix').oninput = (e) => { state.revMix = Number(e.target.value) / 100; updateReverbGains(); };
-$('rngRevDecay').oninput = (e) => { state.revDecay = Number(e.target.value); rebuildImpulse(); };
-$('btnDroneCont').onclick = () => {
-state.droneContinuous = !state.droneContinuous;
-$('btnDroneCont').textContent = Drone CONT: ${state.droneContinuous ? 'ON' : 'OFF'};
-$('btnDroneCont').classList.toggle('active', state.droneContinuous);
-if (isPlaying) { state.droneContinuous ? startContinuousDrone(computeArrangement().at(currentStep).dr) : stopDrone(); }
-};
-const renderScoreTable = () => {
-const arr = computeArrangement(), order = getOrderedStepIndices();
-$('scoreModalTitle').textContent = Martyrs — ${ROOT_SPECS.at(state.rootPc).label} ${state.mode} (${state.timeSignature});
-let html = <table class="score-table"><thead><tr><th>Step</th><th>M-Voice 1</th><th>M-Voice 2</th><th>T-Voice 1</th><th>T-Voice 2</th><th>Drone</th></tr></thead><tbody>;
-order.forEach(sIdx => {
-const s = arr.at(sIdx);
-const cells = Array.of(
-{ l: midiToName(s.m1, s.m1Deg), v: 0 }, { l: midiToName(s.m2, s.m2Deg), v: 1 },
-{ l: midiToName(s.t1, getTriadDegreeForMidi(s.t1)), v: 2 }, { l: midiToName(s.t2, getTriadDegreeForMidi(s.t2)), v: 3 },
-{ l: midiToName(s.dr, 0), v: 4 }
-);
-html += <tr><td>${sIdx + 1}</td> + cells.map(c => <td class="clickable-note ${state.voices.at(c.v).rests.at(sIdx) ? 'rest-td' : ''}" data-sv="${c.v}" data-ss="${sIdx}">${state.voices.at(c.v).rests.at(sIdx) ? 'REST' : c.l}</td>).join('') + </tr>;
-});
-$('scoreTableContainer').innerHTML = html + </tbody></table>;
-$('scoreTableContainer').querySelectorAll('[data-sv]').forEach(td => {
-td.onclick = () => {
-const v = Number(td.dataset.sv), st = Number(td.dataset.ss);
-state.voices.at(v).rests[st] = !state.voices.at(v).rests.at(st);
-refreshRestIndicators(); renderScoreTable();
-};
-});
-};
-$('btnViewScore').onclick = () => { renderScoreTable(); $('scoreModal').classList.add('open'); };
-$('btnCloseScore').onclick = () => $('scoreModal').classList.remove('open');
-$('btnToggleStepRest').onclick = () => {
-const allR = state.voices.every(v => v.rests.at(currentStep));
-state.voices.forEach(v => { v.rests[currentStep] = !allR; });
-refreshRestIndicators(); renderScoreTable();
-};
-$('btnClearRests').onclick = () => { state.voices.forEach(v => v.rests.fill(false)); refreshRestIndicators(); renderScoreTable(); };
-window.addEventListener('keydown', (e) => {
-if (Array.of('INPUT', 'SELECT', 'TEXTAREA').includes(e.target.tagName)) return;
-if (e.code === 'Space') { e.preventDefault(); isHolding ? toggleFermataHold() : (isPlaying ? handlePause() : handlePlay()); }
-else if (e.key === 'h' || e.key === 'H') toggleFermataHold();
-else if (e.code === 'ArrowRight') { currentStep = (currentStep + 1) % 28; updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes(); }
-else if (e.code === 'ArrowLeft') { currentStep = (currentStep + 27) % 28; updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes(); }
-});
-const applyStateObj = (obj) => {
-Object.assign(state, obj);
-if (!MODES[state.mode]) state.mode = 'Phrygian';
-if (!TEMPERAMENTS[state.temperament]) state.temperament = 'Equal';
-if (state.triadQuality === 'dim') state.triadQuality = 'minor';
-renderRootGrid(); renderVoicesUI(); updateTuningUI(); updateTransportUI();
-};
-$('btnCopyCode').onclick = async () => {
-const code = 'MARTYRS1:' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-try { await navigator.clipboard.writeText(code); showToast('Preset code copied!'); } catch { prompt('Copy preset code:', code); }
-};
-$('btnLoadCode').onclick = () => { $('txtPresetCode').value = ''; $('codeModal').classList.add('open'); };
-$('btnCloseCode').onclick = () => $('codeModal').classList.remove('open');
-$('btnApplyCode').onclick = () => {
-const raw = $('txtPresetCode').value.trim();
-try { applyStateObj(JSON.parse(raw.startsWith('MARTYRS1:') ? decodeURIComponent(escape(atob(raw.slice(9)))) : raw)); $('codeModal').classList.remove('open'); showToast('Preset loaded!'); } catch { showToast('Invalid preset code'); }
-};
+  function initControls() {
+    renderRootGrid();
+    $('btnMenuToggle').onclick = (e) => { e.stopPropagation(); $('exportMenu').classList.toggle('open'); };
+    window.addEventListener('click', () => $('exportMenu').classList.remove('open'));
+
+    const modeGrid = $('modeGrid');
+    MODE_ORDER.forEach(m => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m;
+      btn.className = m === state.mode ? 'active' : '';
+      btn.onclick = () => { state.mode = m; modeGrid.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === m)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); };
+      modeGrid.appendChild(btn);
+    });
+
+    $('btnHypoOct').onclick = () => {
+      state.hypoOctaveUp = !state.hypoOctaveUp;
+      $('btnHypoOct').textContent = 'Hypo +1 Oct: ' + (state.hypoOctaveUp ? 'ON' : 'OFF');
+      $('btnHypoOct').classList.toggle('active', state.hypoOctaveUp);
+      updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr);
+    };
+
+    const setTriad = (q) => {
+      state.triadQuality = q === 'fifth' ? 'fifth' : 'minor';
+      $('btnTriadMinor').classList.toggle('active', state.triadQuality === 'minor');
+      $('btnTriadFifth').classList.toggle('active', state.triadQuality === 'fifth');
+      updateTuningUI();
+    };
+    $('btnTriadMinor').onclick = () => setTriad('minor');
+    $('btnTriadFifth').onclick = () => setTriad('fifth');
+    $('selTemperament').onchange = (e) => { state.temperament = e.target.value; updateTuningUI(); };
+
+    $('btnPlay').onclick = handlePlay;
+    $('btnPause').onclick = handlePause;
+    $('btnStop').onclick = handleStop;
+    $('btnFermataHold').onclick = toggleFermataHold;
+    $('btnLoop').onclick = () => { state.loop = !state.loop; updateTransportUI(); };
+    $('btnRetrograde').onclick = () => {
+      state.retrograde = !state.retrograde;
+      if ((!isPlaying && !isPaused) || (state.retrograde && currentStep === 0) || (!state.retrograde && currentStep === 27)) currentStep = getStartStep();
+      updateTransportUI(); updateLiveNotes(null);
+    };
+
+    $('btnSetA').onclick = () => { state.loopA = currentStep; if (state.loopB <= state.loopA) state.loopB = 27; updateTransportUI(); showToast('Loop Start A: Step ' + (state.loopA + 1)); };
+    $('btnSetB').onclick = () => { state.loopB = Math.max(state.loopA + 1, currentStep); updateTransportUI(); showToast('Loop End B: Step ' + (state.loopB + 1)); };
+    $('btnAbLoop').onclick = () => { state.abLoop = !state.abLoop; if (!isPlaying && !isPaused) currentStep = getStartStep(); updateTransportUI(); updateLiveNotes(null); };
+    $('btnClearAb').onclick = () => { state.abLoop = false; state.loopA = 6; state.loopB = 9; updateTransportUI(); showToast('A/B Loop reset to Steps 7-10'); };
+
+    for (let i = 0; i < 28; i++) {
+      const div = document.createElement('div');
+      div.className = 'step-tick' + (PHRASE_STARTS.includes(i) ? ' phrase-start' : '');
+      div.textContent = i + 1;
+      $('stepTicks').appendChild(div);
+    }
+
+    let dragging = false;
+    const seek = (e) => {
+      const rect = $('timelineBar').getBoundingClientRect();
+      currentStep = Math.floor(Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width)) * 28);
+      updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes();
+    };
+    $('timelineBar').addEventListener('mousedown', (e) => { dragging = true; seek(e); });
+    window.addEventListener('mousemove', (e) => { if (dragging) seek(e); });
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    const setTs = (ts) => {
+      state.timeSignature = ts;
+      $('btnTs44').classList.toggle('active', ts === '4/4');
+      $('btnTs68').classList.toggle('active', ts === '6/8');
+      $('patternHint').textContent = ts === '6/8' ? 'Active in 6/8' : 'Switch to 6/8 to hear alternating pattern';
+    };
+    $('btnTs44').onclick = () => setTs('4/4');
+    $('btnTs68').onclick = () => setTs('6/8');
+
+    const setPat = (p) => {
+      state.compoundPattern = p;
+      $('btnPatLongShort').classList.toggle('active', p === 'long-short');
+      $('btnPatShortLong').classList.toggle('active', p === 'short-long');
+    };
+    $('btnPatLongShort').onclick = () => setPat('long-short');
+    $('btnPatShortLong').onclick = () => setPat('short-long');
+
+    $('rngSustain').oninput = () => { state.noteSustain = Number($('rngSustain').value); $('sustainVal').textContent = state.noteSustain + '%'; };
+    const setTempo = (bpm) => { state.tempo = bpm; $('rngTempo').value = bpm; $('tempoVal').textContent = bpm + ' BPM'; };
+    $('rngTempo').oninput = (e) => setTempo(Number(e.target.value));
+    $('btnBpm27').onclick = () => setTempo(27);
+    $('btnBpm54').onclick = () => setTempo(54);
+    $('btnBpm108').onclick = () => setTempo(108);
+
+    $('selT1Rule').onchange = (e) => { state.t1Rule = e.target.value; updateLiveNotes(null); if (isHolding) startHoldNotes(); };
+    $('selT1Pos').onchange  = (e) => { state.t1Pos = Number(e.target.value); updateLiveNotes(null); if (isHolding) startHoldNotes(); };
+    $('selT2Rule').onchange = (e) => { state.t2Rule = e.target.value; updateLiveNotes(null); if (isHolding) startHoldNotes(); };
+    $('selT2Pos').onchange  = (e) => { state.t2Pos = Number(e.target.value); updateLiveNotes(null); if (isHolding) startHoldNotes(); };
+
+    $('rngRevMix').oninput = (e) => { state.revMix = Number(e.target.value) / 100; updateReverbGains(); };
+    $('rngRevDecay').oninput = (e) => { state.revDecay = Number(e.target.value); rebuildImpulse(); };
+
+    $('btnDroneCont').onclick = () => {
+      state.droneContinuous = !state.droneContinuous;
+      $('btnDroneCont').textContent = 'Drone CONT: ' + (state.droneContinuous ? 'ON' : 'OFF');
+      $('btnDroneCont').classList.toggle('active', state.droneContinuous);
+      if (isPlaying) { state.droneContinuous ? startContinuousDrone(computeArrangement().at(currentStep).dr) : stopDrone(); }
+    };
+
+    const renderScoreTable = () => {
+      const arr = computeArrangement(), order = getOrderedStepIndices();
+      $('scoreModalTitle').textContent = 'Martyrs - ' + ROOT_SPECS.at(state.rootPc).label + ' ' + state.mode + ' (' + state.timeSignature + ')';
+      let html = '<table class="score-table"><thead><tr><th>Step</th><th>M-Voice 1</th><th>M-Voice 2</th><th>T-Voice 1</th><th>T-Voice 2</th><th>Drone</th></tr></thead><tbody>';
+      order.forEach(sIdx => {
+        const s = arr.at(sIdx);
+        const cells = Array.of(
+          { l: midiToName(s.m1, s.m1Deg), v: 0 }, { l: midiToName(s.m2, s.m2Deg), v: 1 },
+          { l: midiToName(s.t1, getTriadDegreeForMidi(s.t1)), v: 2 }, { l: midiToName(s.t2, getTriadDegreeForMidi(s.t2)), v: 3 },
+          { l: midiToName(s.dr, 0), v: 4 }
+        );
+        html += '<tr><td>' + (sIdx + 1) + '</td>' + cells.map(c => {
+          const isR = state.voices.at(c.v).rests.at(sIdx);
+          return '<td class="clickable-note ' + (isR ? 'rest-td' : '') + '" data-sv="' + c.v + '" data-ss="' + sIdx + '">' + (isR ? 'REST' : c.l) + '</td>';
+        }).join('') + '</tr>';
+      });
+      $('scoreTableContainer').innerHTML = html + '</tbody></table>';
+      $('scoreTableContainer').querySelectorAll('[data-sv]').forEach(td => {
+        td.onclick = () => {
+          const v = Number(td.dataset.sv), st = Number(td.dataset.ss);
+          state.voices.at(v).rests[st] = !state.voices.at(v).rests.at(st);
+          refreshRestIndicators(); renderScoreTable();
+        };
+      });
+    };
+
+    $('btnViewScore').onclick = () => { renderScoreTable(); $('scoreModal').classList.add('open'); };
+    $('btnCloseScore').onclick = () => $('scoreModal').classList.remove('open');
+    $('btnToggleStepRest').onclick = () => {
+      const allR = state.voices.every(v => v.rests.at(currentStep));
+      state.voices.forEach(v => { v.rests[currentStep] = !allR; });
+      refreshRestIndicators(); renderScoreTable();
+    };
+    $('btnClearRests').onclick = () => { state.voices.forEach(v => v.rests.fill(false)); refreshRestIndicators(); renderScoreTable(); };
+
+    window.addEventListener('keydown', (e) => {
+      if (Array.of('INPUT', 'SELECT', 'TEXTAREA').includes(e.target.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); isHolding ? toggleFermataHold() : (isPlaying ? handlePause() : handlePlay()); }
+      else if (e.key === 'h' || e.key === 'H') toggleFermataHold();
+      else if (e.code === 'ArrowRight') { currentStep = (currentStep + 1) % 28; updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes(); }
+      else if (e.code === 'ArrowLeft') { currentStep = (currentStep + 27) % 28; updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes(); }
+    });
+
+    const applyStateObj = (obj) => {
+      Object.assign(state, obj);
+      if (!MODES[state.mode]) state.mode = 'Phrygian';
+      if (!TEMPERAMENTS[state.temperament]) state.temperament = 'Equal';
+      if (state.triadQuality === 'dim') state.triadQuality = 'minor';
+      renderRootGrid(); renderVoicesUI(); updateTuningUI(); updateTransportUI();
+    };
+    $('btnCopyCode').onclick = async () => {
+      const code = 'MARTYRS1:' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      try { await navigator.clipboard.writeText(code); showToast('Preset code copied!'); } catch { prompt('Copy preset code:', code); }
+    };
+    $('btnLoadCode').onclick = () => { $('txtPresetCode').value = ''; $('codeModal').classList.add('open'); };
+    $('btnCloseCode').onclick = () => $('codeModal').classList.remove('open');
+    $('btnApplyCode').onclick = () => {
+      const raw = $('txtPresetCode').value.trim();
+      try { applyStateObj(JSON.parse(raw.startsWith('MARTYRS1:') ? decodeURIComponent(escape(atob(raw.slice(9)))) : raw)); $('codeModal').classList.remove('open'); showToast('Preset loaded!'); } catch { showToast('Invalid preset code'); }
+    };
+
 $('btnSaveJson').onclick = () => downloadBlob(new Blob(Array.of(JSON.stringify(state, null, 2)), { type: 'application/json' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.json);
 $('btnLoadJson').onclick = () => $('fileJsonInput').click();
 $('fileJsonInput').onchange = (e) => {
