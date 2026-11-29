@@ -685,27 +685,38 @@ tracks.forEach(tr => bytes.push(0x4D, 0x54, 0x72, 0x6B, (tr.length >> 24) & 0xFF
 downloadBlob(new Blob(Array.of(new Uint8Array(bytes)), { type: 'audio/midi' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.mid);
 showToast('MIDI exported!');
 };
-$('btnExportXml').onclick = () => {
-const arr = computeArrangement(), order = getOrderedStepIndices();
-const parts = Array.of('m1', 'm2', 't1', 't2', 'dr').map((k, idx) => {
-const notes = order.map(sIdx => {
-const s = arr.at(sIdx), type = state.timeSignature === '6/8' ? ((state.compoundPattern === 'long-short' ? sIdx % 2 === 0 : sIdx % 2 === 1) ? 'quarter' : 'eighth') : 'quarter';
-if (state.voices.at(idx).rests.at(sIdx)) return <note><rest/><duration>1</duration><type>${type}</type></note>;
-const m = s[k], pc = ((m % 12) + 12) % 12, sp = spellPitchClass(pc, k === 'm1' ? s.m1Deg : (k === 'm2' ? s.m2Deg : (k === 'dr' ? 0 : getTriadDegreeForMidi(m))));
-let oct = Math.floor(m / 12) - 1;
-if (sp.step === 'C' && sp.alter < 0 && pc === 11) oct += 1;
-if (sp.step === 'B' && sp.alter > 0 && pc === 0) oct -= 1;
-return <note><pitch><step>${sp.step}</step>${sp.alter ? ${sp.alter} : ''}<octave>${oct}</octave></pitch><duration>1</duration><type>${type}</type></note>;
-}).join('');
-return <part id="P${idx + 1}"><measure number="1">${notes}</measure></part>;
-}).join('');
-const pl = state.voices.map((v, i) => <score-part id="P${i + 1}"><part-name>${v.name}</part-name></score-part>).join('');
-downloadBlob(new Blob(Array.of(<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list>${pl}</part-list>${parts}</score-partwise>), { type: 'application/vnd.recordare.musicxml+xml' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.musicxml);
-showToast('MusicXML exported!');
-};
-}
-initControls();
-renderVoicesUI();
-updateTuningUI();
-updateTransportUI();
+    $('btnExportXml').onclick = () => {
+      const arr = computeArrangement(), order = getOrderedStepIndices();
+      const parts = Array.of('m1', 'm2', 't1', 't2', 'dr').map((k, idx) => {
+        const notes = order.map(sIdx => {
+          const s = arr.at(sIdx);
+          const type = state.timeSignature === '6/8'
+            ? ((state.compoundPattern === 'long-short' ? sIdx % 2 === 0 : sIdx % 2 === 1) ? 'quarter' : 'eighth')
+            : 'quarter';
+          if (state.voices.at(idx).rests.at(sIdx)) {
+            return '<note><rest/><duration>1</duration><type>' + type + '</type></note>';
+          }
+          const m = s[k], pc = ((m % 12) + 12) % 12;
+          const deg = k === 'm1' ? s.m1Deg : (k === 'm2' ? s.m2Deg : (k === 'dr' ? 0 : getTriadDegreeForMidi(m)));
+          const sp = spellPitchClass(pc, deg);
+          let oct = Math.floor(m / 12) - 1;
+          if (sp.step === 'C' && sp.alter < 0 && pc === 11) oct += 1;
+          if (sp.step === 'B' && sp.alter > 0 && pc === 0) oct -= 1;
+          const alterXml = sp.alter ? ('<alter>' + sp.alter + '</alter>') : '';
+          return '<note><pitch><step>' + sp.step + '</step>' + alterXml + '<octave>' + oct + '</octave></pitch><duration>1</duration><type>' + type + '</type></note>';
+        }).join('');
+        return '<part id="P' + (idx + 1) + '"><measure number="1">' + notes + '</measure></part>';
+      }).join('');
+      const pl = state.voices.map((v, i) => '<score-part id="P' + (i + 1) + '"><part-name>' + v.name + '</part-name></score-part>').join('');
+      const xml = '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list>' + pl + '</part-list>' + parts + '</score-partwise>';
+      downloadBlob(new Blob(Array.of(xml), { type: 'application/vnd.recordare.musicxml+xml' }), 'martyrs-' + ROOT_SPECS.at(state.rootPc).label + '-' + state.mode + '.musicxml');
+      showToast('MusicXML exported!');
+    };
+  }
+
+  initControls();
+  renderVoicesUI();
+  updateTuningUI();
+  updateTransportUI();
 })();
+
