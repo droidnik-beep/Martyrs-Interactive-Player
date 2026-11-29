@@ -255,33 +255,43 @@
       addOsc('sine', 0.5, 0.26, 0);
       addOsc('triangle', 3, 0.09, 0);
     } else {
-      attack = 0.18; release = 0.45;
-      warmthFilter.frequency.setValueAtTime(1750, startTime);
+      attack = 0.20; release = 0.48;
+      warmthFilter.frequency.setValueAtTime(1350, startTime);
+
       const formant1 = ctx.createBiquadFilter();
       formant1.type = 'bandpass';
-      formant1.frequency.setValueAtTime(620, startTime);
-      formant1.Q.setValueAtTime(2.2, startTime);
-      const formantGain = ctx.createGain();
-      formantGain.gain.setValueAtTime(0.45, startTime);
-      formant1.connect(formantGain);
-      formantGain.connect(env);
+      formant1.frequency.setValueAtTime(520, startTime);
+      formant1.Q.setValueAtTime(2.6, startTime);
 
-      const o1 = addOsc('sine', 1, 0.52, -5);
-      const o2 = addOsc('triangle', 1, 0.34, 5);
-      addOsc('sawtooth', 1, 0.28, 0, formant1);
-      addOsc('sine', 2, 0.10, 0);
+      const formant2 = ctx.createBiquadFilter();
+      formant2.type = 'bandpass';
+      formant2.frequency.setValueAtTime(1180, startTime);
+      formant2.Q.setValueAtTime(3.2, startTime);
+
+      const formantMix = ctx.createGain();
+      formantMix.gain.setValueAtTime(0.65, startTime);
+      formant1.connect(formantMix);
+      formant2.connect(formantMix);
+      formantMix.connect(env);
+
+      const sq1 = addOsc('square', 1, 0.34, -6, formant1);
+      const sq2 = addOsc('square', 1, 0.34, 6, formant2);
+      addOsc('square', 1, 0.22, 0, formant1);
+      const body = addOsc('sine', 1, 0.36, 0, env);
 
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
-      lfo.frequency.setValueAtTime(4.8, startTime);
-      lfoGain.gain.setValueAtTime(4.5, startTime);
+      lfo.frequency.setValueAtTime(4.6, startTime);
+      lfoGain.gain.setValueAtTime(5.0, startTime);
       lfo.connect(lfoGain);
-      lfoGain.connect(o1.detune);
-      lfoGain.connect(o2.detune);
+      lfoGain.connect(sq1.detune);
+      lfoGain.connect(sq2.detune);
+      lfoGain.connect(body.detune);
       lfo.start(startTime);
       if (!continuous) lfo.stop(startTime + duration + 0.6);
       nodes.push(lfo);
     }
+
 
     const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.58 : 0.30));
     env.gain.setValueAtTime(0.0001, startTime);
