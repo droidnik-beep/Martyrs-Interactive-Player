@@ -296,58 +296,6 @@
     return { nodes, env, panner };
   }
 
-
-
-if (isDrone) {
-const filter = ctx.createBiquadFilter();
-filter.type = 'lowpass';
-filter.frequency.setValueAtTime(950, startTime);
-env.connect(filter);
-filter.connect(panner);
-} else {
-env.connect(panner);
-}
-panner.connect(dest);
-const nodes = Array.of();
-const addOsc = (type, mult, amp, detune = 0) => {
-const osc = ctx.createOscillator(), g = ctx.createGain();
-osc.type = type;
-osc.frequency.setValueAtTime(freq * mult, startTime);
-osc.detune.setValueAtTime(detune, startTime);
-g.gain.setValueAtTime(amp, startTime);
-osc.connect(g);
-g.connect(env);
-osc.start(startTime);
-if (!continuous) osc.stop(startTime + duration + 0.5);
-nodes.push(osc);
-};
-let attack = 0.06, release = 0.28;
-if (isDrone) {
-attack = 0.16; release = 0.35;
-addOsc('sine', 1, 0.55, -3); addOsc('triangle', 1, 0.38, 3); addOsc('sine', 2, 0.45, 0); addOsc('sine', 3, 0.20, 0);
-} else if (instrument === 'String Ensemble') {
-attack = 0.12; release = 0.32;
-addOsc('sawtooth', 1, 0.25, -6); addOsc('sawtooth', 1, 0.25, 6); addOsc('triangle', 1, 0.35, 0);
-} else if (instrument === 'Pipe Organ') {
-attack = 0.03; release = 0.22;
-addOsc('sine', 1, 0.48, 0); addOsc('sine', 2, 0.28, 0); addOsc('sine', 0.5, 0.24, 0);
-} else {
-attack = 0.14; release = 0.35;
-addOsc('sine', 1, 0.55, -4); addOsc('triangle', 1, 0.35, 4); addOsc('sine', 2, 0.12, 0);
-}
-const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.55 : 0.28));
-env.gain.setValueAtTime(0.0001, startTime);
-if (continuous) {
-env.gain.linearRampToValueAtTime(peakGain, startTime + attack);
-} else {
-env.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(attack, duration * 0.45));
-      const holdEnd = Math.max(startTime + attack, startTime + duration);
-      env.gain.setValueAtTime(peakGain * 0.94, holdEnd);
-      env.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
-    }
-    return { nodes, env, panner };
-  }
-
 function stopDrone() {
 if (!activeDroneState || !audioCtx) { activeDroneState = null; return; }
 const d = activeDroneState; activeDroneState = null;
