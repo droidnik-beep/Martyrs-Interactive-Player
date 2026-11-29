@@ -665,7 +665,7 @@ const a = Math.max(-1, Math.min(1, c0.at(i))), b = Math.max(-1, Math.min(1, c1.a
 view.setInt16(p, a < 0 ? a * 0x8000 : a * 0x7FFF, true); p += 2;
 view.setInt16(p, b < 0 ? b * 0x8000 : b * 0x7FFF, true); p += 2;
 }
-downloadBlob(new Blob(Array.of(out), { type: 'audio/wav' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.wav);
+downloadBlob(new Blob(Array.of(new Uint8Array(bytes)), { type: 'audio/midi' }), 'martyrs-' + ROOT_SPECS.at(state.rootPc).label + '-' + state.mode + '.mid');
 showToast('WAV exported!');
 };
 $('btnExportMidi').onclick = () => {
@@ -684,7 +684,6 @@ ev.push(...vl(d), 0xFF, 0x2F, 0x00); tracks.push(ev);
 const bytes = Array.of(0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, tracks.length, (ppq >> 8) & 0xFF, ppq & 0xFF);
 tracks.forEach(tr => bytes.push(0x4D, 0x54, 0x72, 0x6B, (tr.length >> 24) & 0xFF, (tr.length >> 16) & 0xFF, (tr.length >> 8) & 0xFF, tr.length & 0xFF, ...tr));
 downloadBlob(new Blob(Array.of(new Uint8Array(bytes)), { type: 'audio/midi' }), 'martyrs-' + ROOT_SPECS.at(state.rootPc).label + '-' + state.mode + '.mid');
-
 showToast('MIDI exported!');
 };
     $('btnExportXml').onclick = () => {
