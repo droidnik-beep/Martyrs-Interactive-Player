@@ -1,25 +1,25 @@
 (() => {
-  const ROOT_SPECS = [
+  const ROOT_SPECS = Array.of(
     { pc: 0, label: 'C', letter: 0, alter: 0 }, { pc: 1, label: 'Db', letter: 1, alter: -1 },
     { pc: 2, label: 'D', letter: 1, alter: 0 }, { pc: 3, label: 'Eb', letter: 2, alter: -1 },
     { pc: 4, label: 'E', letter: 2, alter: 0 }, { pc: 5, label: 'F', letter: 3, alter: 0 },
     { pc: 6, label: 'Gb', letter: 4, alter: -1 }, { pc: 7, label: 'G', letter: 4, alter: 0 },
     { pc: 8, label: 'Ab', letter: 5, alter: -1 }, { pc: 9, label: 'A', letter: 5, alter: 0 },
     { pc: 10, label: 'Bb', letter: 6, alter: -1 }, { pc: 11, label: 'B', letter: 6, alter: 0 }
-  ];
-  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-  const NATURAL_PC = [0, 2, 4, 5, 7, 9, 11];
-  const INSTRUMENTS = ['Cathedral Choir', 'String Ensemble', 'Pipe Organ'];
-  const MODE_ORDER = ['Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian'];
+  );
+  const LETTERS = Array.of('C', 'D', 'E', 'F', 'G', 'A', 'B');
+  const NATURAL_PC = Array.of(0, 2, 4, 5, 7, 9, 11);
+  const INSTRUMENTS = Array.of('Cathedral Choir', 'String Ensemble', 'Pipe Organ');
+  const MODE_ORDER = Array.of('Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian');
   const MODES = {
-    Dorian:       { intervals: [0, 2, 3, 5, 7, 9, 10], hypo: false },
-    Hypodorian:   { intervals: [0, 2, 3, 5, 7, 9, 10], hypo: true  },
-    Aeolian:      { intervals: [0, 2, 3, 5, 7, 8, 10], hypo: false },
-    Hypoaeolian:  { intervals: [0, 2, 3, 5, 7, 8, 10], hypo: true  },
-    Phrygian:     { intervals: [0, 1, 3, 5, 7, 8, 10], hypo: false },
-    Hypophrygian: { intervals: [0, 1, 3, 5, 7, 8, 10], hypo: true  }
+    Dorian:       { intervals: Array.of(0, 2, 3, 5, 7, 9, 10), hypo: false },
+    Hypodorian:   { intervals: Array.of(0, 2, 3, 5, 7, 9, 10), hypo: true  },
+    Aeolian:      { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: false },
+    Hypoaeolian:  { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: true  },
+    Phrygian:     { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: false },
+    Hypophrygian: { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: true  }
   };
-  const MELODY_PATTERN = [
+  const MELODY_PATTERN = Array.of(
     { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
     { deg: 2, oct: 0 }, { deg: 1, oct: 0 }, { deg: 0, oct: 0 }, { deg: 4, oct: 0 },
     { deg: 6, oct: 0 }, { deg: 5, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
@@ -28,13 +28,13 @@
     { deg: 5, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 }, { deg: 4, oct: 0 },
     { deg: 2, oct: 0 }, { deg: 3, oct: 0 }, { deg: 4, oct: 0 }, { deg: 2, oct: 0 },
     { deg: 1, oct: 0 }, { deg: 0, oct: 0 }
-  ];
+  );
   const TEMPERAMENTS = {
-    Equal:       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    Pythagorean: [0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78]
+    Equal:       Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    Pythagorean: Array.of(0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78)
   };
-  const CADENCE_STEPS = [7, 13, 21, 27];
-  const PHRASE_STARTS = [0, 8, 14, 22];
+  const CADENCE_STEPS = Array.of(7, 13, 21, 27);
+  const PHRASE_STARTS = Array.of(0, 8, 14, 22);
 
   const state = {
     mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
@@ -42,19 +42,19 @@
     compoundPattern: 'long-short', noteSustain: 105, loop: true, retrograde: false,
     abLoop: false, loopA: 6, loopB: 9, t1Rule: 'alt-sup-inf', t1Pos: 2,
     t2Rule: 'alt-inf-sup', t2Pos: 2, droneContinuous: true, revMix: 0.35, revDecay: 2.4,
-    voices: [
+    voices: Array.of(
       { id: 'm1', name: 'M-Voice 1 (Melody)', instrument: 'Cathedral Choir', vol: 0.85, pan: -0.15, oct: 0, solo: false, rests: new Array(28).fill(false) },
       { id: 'm2', name: 'M-Voice 2 (Mirror)', instrument: 'Cathedral Choir', vol: 0.72, pan: 0.15,  oct: 0, solo: false, rests: new Array(28).fill(false) },
       { id: 't1', name: 'T-Voice 1 (Bell 1)', instrument: 'Cathedral Choir', vol: 0.75, pan: -0.45, oct: 0, solo: false, rests: new Array(28).fill(false) },
       { id: 't2', name: 'T-Voice 2 (Bell 2)', instrument: 'Cathedral Choir', vol: 0.75, pan: 0.45,  oct: 0, solo: false, rests: new Array(28).fill(false) },
       { id: 'dr', name: 'Drone (Pedal)',      instrument: 'Cathedral Choir', vol: 0.85, pan: 0.0,   oct: 0, solo: false, rests: new Array(28).fill(false) }
-    ]
+    )
   };
 
   let isPlaying = false, isPaused = false, isHolding = false, wasPlayingBeforeHold = false;
   let currentStep = 0, playSessionId = 0, stepTimeoutId = null;
   let audioCtx = null, masterVoiceBus = null, masterExprGain = null, dryGain = null, wetGain = null, convolver = null;
-  let activeDroneState = null, activeHoldNodes = [];
+  let activeDroneState = null, activeHoldNodes = Array.of();
 
   const $ = (id) => document.getElementById(id);
   function showToast(msg) {
@@ -64,7 +64,7 @@
   }
 
   function spellPitchClass(pc, preferredDegree = null) {
-    const rootSpec = ROOT_SPECS[state.rootPc], scale = MODES[state.mode].intervals;
+    const rootSpec = ROOT_SPECS.at(state.rootPc), scale = MODES[state.mode].intervals;
     const rel = ((pc - state.rootPc) + 12) % 12;
     let deg = preferredDegree;
     if (deg === null) {
@@ -73,14 +73,14 @@
     }
     if (deg !== null) {
       const letterIdx = (rootSpec.letter + deg) % 7;
-      let diff = (pc - NATURAL_PC[letterIdx] + 12) % 12;
+      let diff = (pc - NATURAL_PC.at(letterIdx) + 12) % 12;
       if (diff > 6) diff -= 12;
       const suffixes = { '-2': 'bb', '-1': 'b', '0': '', '1': '#', '2': '##' };
       if (suffixes[String(diff)] !== undefined) {
-        return { step: LETTERS[letterIdx], alter: diff, label: LETTERS[letterIdx] + suffixes[String(diff)] };
+        return { step: LETTERS.at(letterIdx), alter: diff, label: LETTERS.at(letterIdx) + suffixes[String(diff)] };
       }
     }
-    const fb = ROOT_SPECS[pc];
+    const fb = ROOT_SPECS.at(pc);
     return { step: fb.label, alter: fb.alter, label: fb.label };
   }
 
@@ -95,12 +95,12 @@
 
   function midiToFreq(midi) {
     const semi = (((midi % 12) - state.rootPc) + 12) % 12;
-    const cents = (TEMPERAMENTS[state.temperament] || TEMPERAMENTS.Equal)[semi] || 0;
+    const cents = (TEMPERAMENTS[state.temperament] || TEMPERAMENTS.Equal).at(semi) || 0;
     return 440 * Math.pow(2, (midi - 69 + cents / 100) / 12);
   }
 
   function getTriadIntervals() {
-    return state.triadQuality === 'fifth' ? [0, 7] : [0, 3, 7];
+    return state.triadQuality === 'fifth' ? Array.of(0, 7) : Array.of(0, 3, 7);
   }
 
   function getStepDurationSec(stepIdx) {
@@ -114,31 +114,31 @@
     const dir = rule === 'superior' ? 'sup' : (rule === 'inferior' ? 'inf' : (rule === 'alt-sup-inf' ? (stepIdx % 2 === 0 ? 'sup' : 'inf') : (stepIdx % 2 === 0 ? 'inf' : 'sup')));
     if (dir === 'sup') {
       const above = pool.filter(n => n > targetMidi);
-      return above[Math.min(pos - 1, above.length - 1)] || targetMidi + 12;
+      return above.at(Math.min(pos - 1, above.length - 1)) || targetMidi + 12;
     }
     const below = pool.filter(n => n < targetMidi).reverse();
-    return below[Math.min(pos - 1, below.length - 1)] || targetMidi - 12;
+    return below.at(Math.min(pos - 1, below.length - 1)) || targetMidi - 12;
   }
 
   function computeArrangement() {
     const modeObj = MODES[state.mode], scale = modeObj.intervals, isHypo = modeObj.hypo;
     const rootBase = 48 + state.rootPc + ((isHypo && state.hypoOctaveUp) ? 12 : 0);
-    const triadInts = getTriadIntervals(), pool = [];
+    const triadInts = getTriadIntervals(), pool = Array.of();
     for (let oct = 1; oct <= 8; oct++) triadInts.forEach(iv => pool.push(oct * 12 + state.rootPc + iv));
     pool.sort((a, b) => a - b);
 
     return MELODY_PATTERN.map((pat, i) => {
       const octOff = (isHypo && pat.deg >= 4 && pat.oct === 0) ? pat.oct - 1 : pat.oct;
-      const m1Raw = rootBase + scale[pat.deg] + octOff * 12;
+      const m1Raw = rootBase + scale.at(pat.deg) + octOff * 12;
       const m2Deg = (pat.deg - 2 + 7) % 7;
-      const m2Raw = rootBase + scale[m2Deg] + (pat.deg < 2 ? octOff - 1 : octOff) * 12;
+      const m2Raw = rootBase + scale.at(m2Deg) + (pat.deg < 2 ? octOff - 1 : octOff) * 12;
       return {
         stepIdx: i,
-        m1: m1Raw + state.voices[0].oct * 12,
-        m2: m2Raw + state.voices[1].oct * 12,
-        t1: pickTintinnabuliNote(m1Raw, pool, state.t1Rule, state.t1Pos, i) + state.voices[2].oct * 12,
-        t2: pickTintinnabuliNote(m1Raw, pool, state.t2Rule, state.t2Pos, i) + state.voices[3].oct * 12,
-        dr: (rootBase - 12) + state.voices[4].oct * 12,
+        m1: m1Raw + state.voices.at(0).oct * 12,
+        m2: m2Raw + state.voices.at(1).oct * 12,
+        t1: pickTintinnabuliNote(m1Raw, pool, state.t1Rule, state.t1Pos, i) + state.voices.at(2).oct * 12,
+        t2: pickTintinnabuliNote(m1Raw, pool, state.t2Rule, state.t2Pos, i) + state.voices.at(3).oct * 12,
+        dr: (rootBase - 12) + state.voices.at(4).oct * 12,
         m1Deg: pat.deg, m2Deg, dur: getStepDurationSec(i)
       };
     });
@@ -195,7 +195,7 @@
 
   function isVoiceAudible(idx) {
     const anySolo = state.voices.some(v => v.solo);
-    return anySolo ? state.voices[idx].solo : true;
+    return anySolo ? state.voices.at(idx).solo : true;
   }
 
   function synthesizeTone(ctx, dest, freq, startTime, duration, instrument, gainVal, panVal, continuous = false, isDrone = false) {
@@ -203,17 +203,18 @@
     panner.pan.setValueAtTime(panVal, startTime);
     const env = ctx.createGain();
 
-    if (isDrone) {
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(950, startTime);
-      env.connect(filter);
-      filter.connect(panner);
-    } else {
+
+if (isDrone) {
+const filter = ctx.createBiquadFilter();
+filter.type = 'lowpass';
+filter.frequency.setValueAtTime(950, startTime);
+env.connect(filter);
+filter.connect(panner);
+} else {
 env.connect(panner);
 }
 panner.connect(dest);
-const nodes = [];
+const nodes = Array.of();
 const addOsc = (type, mult, amp, detune = 0) => {
 const osc = ctx.createOscillator(), g = ctx.createGain();
 osc.type = type;
@@ -274,14 +275,14 @@ d.env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 d.nodes.forEach(n => n.stop(now + 0.25));
 } catch (e) {}
 });
-activeHoldNodes = [];
+activeHoldNodes = Array.of();
 }
 function startHoldNotes() {
 stopHoldNotes(); ensureAudio();
-const s = computeArrangement()[currentStep], now = audioCtx.currentTime;
-[s.m1, s.m2, s.t1, s.t2, s.dr].forEach((m, idx) => {
-if ((idx === 4 && state.droneContinuous && activeDroneState) || !isVoiceAudible(idx) || state.voices[idx].rests[currentStep]) return;
-const v = state.voices[idx];
+const s = computeArrangement().at(currentStep), now = audioCtx.currentTime;
+Array.of(s.m1, s.m2, s.t1, s.t2, s.dr).forEach((m, idx) => {
+if ((idx === 4 && state.droneContinuous && activeDroneState) || !isVoiceAudible(idx) || state.voices.at(idx).rests.at(currentStep)) return;
+const v = state.voices.at(idx);
 activeHoldNodes.push(synthesizeTone(audioCtx, masterVoiceBus, midiToFreq(m), now, 10, v.instrument, v.vol, v.pan, true, idx === 4));
 });
 }
@@ -302,9 +303,9 @@ advanceOneStepAndSchedule(playSessionId);
 }
 function startContinuousDrone(midi) {
 stopDrone();
-if (!state.droneContinuous || !isVoiceAudible(4) || state.voices.rests[currentStep]) return;
+if (!state.droneContinuous || !isVoiceAudible(4) || state.voices.at(4).rests.at(currentStep)) return;
 ensureAudio();
-const v = state.voices;
+const v = state.voices.at(4);
 activeDroneState = synthesizeTone(audioCtx, masterVoiceBus, midiToFreq(midi), audioCtx.currentTime, 10, v.instrument, v.vol, v.pan, true, true);
 }
 function cutMasterBus() {
@@ -331,7 +332,7 @@ ensureAudio();
 if (!isPaused && ((state.retrograde && currentStep === 0) || (!state.retrograde && currentStep === 27))) currentStep = getStartStep();
 playSessionId++; isPlaying = true; isPaused = false; updateTransportUI();
 const arr = computeArrangement();
-if (state.droneContinuous && !state.voices.rests[currentStep]) startContinuousDrone(arr[currentStep].dr);
+if (state.droneContinuous && !state.voices.at(4).rests.at(currentStep)) startContinuousDrone(arr.at(currentStep).dr);
 scheduleStep(playSessionId);
 }
 function advanceOneStepAndSchedule(session) {
@@ -347,15 +348,15 @@ scheduleStep(session);
 }
 function scheduleStep(session) {
 if (session !== playSessionId || !isPlaying || isHolding) return;
-const s = computeArrangement()[currentStep];
+const s = computeArrangement().at(currentStep);
 if (state.droneContinuous) {
-if (state.voices.rests[currentStep]) { if (activeDroneState) stopDrone(); }
+if (state.voices.at(4).rests.at(currentStep)) { if (activeDroneState) stopDrone(); }
 else if (!activeDroneState && isVoiceAudible(4)) startContinuousDrone(s.dr);
 }
 const hold = s.dur * (state.noteSustain / 100), now = audioCtx.currentTime;
-[s.m1, s.m2, s.t1, s.t2, s.dr].forEach((m, idx) => {
-if ((idx === 4 && state.droneContinuous) || !isVoiceAudible(idx) || state.voices[idx].rests[currentStep]) return;
-const v = state.voices[idx];
+Array.of(s.m1, s.m2, s.t1, s.t2, s.dr).forEach((m, idx) => {
+if ((idx === 4 && state.droneContinuous) || !isVoiceAudible(idx) || state.voices.at(idx).rests.at(currentStep)) return;
+const v = state.voices.at(idx);
 synthesizeTone(audioCtx, masterVoiceBus, midiToFreq(m), now, hold, v.instrument, v.vol, v.pan, false, idx === 4);
 });
 updateLiveNotes(s); updateTransportUI();
@@ -366,15 +367,15 @@ const rel = (((midi % 12) - state.rootPc) + 12) % 12;
 return rel === 0 ? 0 : (rel === 3 ? 2 : (rel === 7 ? 4 : null));
 }
 function updateLiveNotes(stepData) {
-const s = stepData || computeArrangement()[currentStep];
-[{ midi: s.m1, deg: s.m1Deg }, { midi: s.m2, deg: s.m2Deg }, { midi: s.t1, deg: getTriadDegreeForMidi(s.t1) }, { midi: s.t2, deg: getTriadDegreeForMidi(s.t2) }, { midi: s.dr, deg: 0 }].forEach((it, idx) => {
-const el = $('notePill_' + idx), isR = state.voices[idx].rests[currentStep];
+const s = stepData || computeArrangement().at(currentStep);
+Array.of({ midi: s.m1, deg: s.m1Deg }, { midi: s.m2, deg: s.m2Deg }, { midi: s.t1, deg: getTriadDegreeForMidi(s.t1) }, { midi: s.t2, deg: getTriadDegreeForMidi(s.t2) }, { midi: s.dr, deg: 0 }).forEach((it, idx) => {
+const el = $('notePill_' + idx), isR = state.voices.at(idx).rests.at(currentStep);
 if (el) { el.textContent = isR ? 'REST' : midiToName(it.midi, it.deg); el.classList.toggle('rest-pill', isR); }
 });
 }
 function refreshRestIndicators() {
 document.querySelectorAll('.step-tick').forEach((tick, i) => {
-const anyR = state.voices.some(v => v.rests[i]);
+const anyR = state.voices.some(v => v.rests.at(i));
 tick.classList.toggle('has-rest', anyR);
 tick.textContent = anyR ? ${i + 1}R : (i + 1);
 });
@@ -407,7 +408,7 @@ ab.style.opacity = state.abLoop ? '1' : '0.45';
 }
 function updateTuningUI() {
 $('triadNotesReadout').textContent = getTriadIntervals().map(iv => spellPitchClass((state.rootPc + iv) % 12, iv === 0 ? 0 : (iv === 3 ? 2 : 4)).label).join(' - ');
-$('rootReadout').textContent = Active Root: ${ROOT_SPECS[state.rootPc].label};
+$('rootReadout').textContent = Active Root: ${ROOT_SPECS.at(state.rootPc).label};
 const tonic = 48 + state.rootPc + ((MODES[state.mode].hypo && state.hypoOctaveUp) ? 12 : 0);
 $('tuningReadout').textContent = Tonic Frequency: ${midiToName(tonic, 0)} = ${midiToFreq(tonic).toFixed(2)} Hz \u2022 ${state.temperament} Temperament (A4 = 440 Hz);
 updateLiveNotes(null);
@@ -421,24 +422,24 @@ if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
 if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
 const strip = document.createElement('div');
 strip.className = 'voice-strip';
-strip.innerHTML = <div><div class="voice-name">${v.name}</div><span class="note-pill" id="notePill_${idx}">Bb3</span></div> <div class="toolbar-row"><button type="button" class="${v.solo ? 'warn active' : ''}" data-act="solo" data-idx="${idx}">S</button></div> <select data-act="inst" data-idx="${idx}">${INSTRUMENTS.map(ins =><option value="${ins}" ${v.instrument === ins ? 'selected' : ''}>${ins}).join('')}</select> <div class="slider-group"><span>Volume: <strong id="volLbl_${idx}">${Math.round(v.vol * 100)}%</strong></span><input type="range" min="0" max="100" value="${Math.round(v.vol * 100)}" data-act="vol" data-idx="${idx}" /></div> <div class="slider-group"><span>Pan: <strong id="panLbl_${idx}">${v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100))}</strong></span><input type="range" min="-100" max="100" value="${Math.round(v.pan * 100)}" data-act="pan" data-idx="${idx}" /></div> <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;"><span style="font-size:0.78rem;color:var(--muted);">Oct:</span><select data-act="oct" data-idx="${idx}">${[-2, -1, 0, 1, 2].map(o => <option value="${o}" ${v.oct === o ? 'selected' : ''}>${o > 0 ? '+' + o : o}).join('')}</select></div>;
+strip.innerHTML = <div><div class="voice-name">${v.name}</div><span class="note-pill" id="notePill_${idx}">Bb3</span></div> <div class="toolbar-row"><button type="button" class="${v.solo ? 'warn active' : ''}" data-act="solo" data-idx="${idx}">S</button></div> <select data-act="inst" data-idx="${idx}">${INSTRUMENTS.map(ins =><option value="${ins}" ${v.instrument === ins ? 'selected' : ''}>${ins}).join('')}</select> <div class="slider-group"><span>Volume: <strong id="volLbl_${idx}">${Math.round(v.vol * 100)}%</strong></span><input type="range" min="0" max="100" value="${Math.round(v.vol * 100)}" data-act="vol" data-idx="${idx}" /></div> <div class="slider-group"><span>Pan: <strong id="panLbl_${idx}">${v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100))}</strong></span><input type="range" min="-100" max="100" value="${Math.round(v.pan * 100)}" data-act="pan" data-idx="${idx}" /></div> <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;"><span style="font-size:0.78rem;color:var(--muted);">Oct:</span><select data-act="oct" data-idx="${idx}">${Array.of(-2, -1, 0, 1, 2).map(o => <option value="${o}" ${v.oct === o ? 'selected' : ''}>${o > 0 ? '+' + o : o}).join('')}</select></div>;
 list.appendChild(strip);
 });
 list.querySelectorAll('[data-act]').forEach(el => {
 const idx = Number(el.dataset.idx), act = el.dataset.act;
-if (act === 'solo') el.onclick = () => { state.voices[idx].solo = !state.voices[idx].solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr); if (isHolding) startHoldNotes(); };
-else if (act === 'inst') el.onchange = () => { state.voices[idx].instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr); if (isHolding) startHoldNotes(); };
+if (act === 'solo') el.onclick = () => { state.voices.at(idx).solo = !state.voices.at(idx).solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
+else if (act === 'inst') el.onchange = () => { state.voices.at(idx).instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
 else if (act === 'vol') el.oninput = () => {
-state.voices[idx].vol = Number(el.value) / 100;
+state.voices.at(idx).vol = Number(el.value) / 100;
 $('volLbl_' + idx).textContent = el.value + '%';
-if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.vol * 0.55), audioCtx.currentTime, 0.04);
+if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.at(4).vol * 0.55), audioCtx.currentTime, 0.04);
 };
 else if (act === 'pan') el.oninput = () => {
-const val = Number(el.value) / 100; state.voices[idx].pan = val;
+const val = Number(el.value) / 100; state.voices.at(idx).pan = val;
 $('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
 if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
 };
-else if (act === 'oct') el.onchange = () => { state.voices[idx].oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr); if (isHolding) startHoldNotes(); };
+else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
 });
 refreshRestIndicators();
 }
@@ -447,7 +448,7 @@ const grid = $('rootGrid'); grid.innerHTML = '';
 ROOT_SPECS.forEach(spec => {
 const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = spec.label;
 btn.className = spec.pc === state.rootPc ? 'active' : '';
-btn.onclick = () => { state.rootPc = spec.pc; grid.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', ROOT_SPECS[i].pc === state.rootPc)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr); };
+btn.onclick = () => { state.rootPc = spec.pc; grid.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', ROOT_SPECS.at(i).pc === state.rootPc)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); };
 grid.appendChild(btn);
 });
 }
@@ -464,14 +465,14 @@ const modeGrid = $('modeGrid');
 MODE_ORDER.forEach(m => {
 const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m;
 btn.className = m === state.mode ? 'active' : '';
-btn.onclick = () => { state.mode = m; modeGrid.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === m)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr); };
+btn.onclick = () => { state.mode = m; modeGrid.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === m)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); };
 modeGrid.appendChild(btn);
 });
 $('btnHypoOct').onclick = () => {
 state.hypoOctaveUp = !state.hypoOctaveUp;
 $('btnHypoOct').textContent = Hypo +1 Oct: ${state.hypoOctaveUp ? 'ON' : 'OFF'};
 $('btnHypoOct').classList.toggle('active', state.hypoOctaveUp);
-updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr);
+updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr);
 };
 const setTriad = (q) => {
 state.triadQuality = q === 'fifth' ? 'fifth' : 'minor';
@@ -542,36 +543,40 @@ $('btnDroneCont').onclick = () => {
 state.droneContinuous = !state.droneContinuous;
 $('btnDroneCont').textContent = Drone CONT: ${state.droneContinuous ? 'ON' : 'OFF'};
 $('btnDroneCont').classList.toggle('active', state.droneContinuous);
-if (isPlaying) { state.droneContinuous ? startContinuousDrone(computeArrangement()[currentStep].dr) : stopDrone(); }
+if (isPlaying) { state.droneContinuous ? startContinuousDrone(computeArrangement().at(currentStep).dr) : stopDrone(); }
 };
 const renderScoreTable = () => {
 const arr = computeArrangement(), order = getOrderedStepIndices();
-$('scoreModalTitle').textContent = Martyrs — ${ROOT_SPECS[state.rootPc].label} ${state.mode} (${state.timeSignature});
+$('scoreModalTitle').textContent = Martyrs — ${ROOT_SPECS.at(state.rootPc).label} ${state.mode} (${state.timeSignature});
 let html = <table class="score-table"><thead><tr><th>Step</th><th>M-Voice 1</th><th>M-Voice 2</th><th>T-Voice 1</th><th>T-Voice 2</th><th>Drone</th></tr></thead><tbody>;
 order.forEach(sIdx => {
-const s = arr[sIdx];
-const cells = [
+const s = arr.at(sIdx);
+const cells = Array.of(
 { l: midiToName(s.m1, s.m1Deg), v: 0 }, { l: midiToName(s.m2, s.m2Deg), v: 1 },
 { l: midiToName(s.t1, getTriadDegreeForMidi(s.t1)), v: 2 }, { l: midiToName(s.t2, getTriadDegreeForMidi(s.t2)), v: 3 },
 { l: midiToName(s.dr, 0), v: 4 }
-];
-html += <tr><td>${sIdx + 1}</td> + cells.map(c => <td class="clickable-note ${state.voices[c.v].rests[sIdx] ? 'rest-td' : ''}" data-sv="${c.v}" data-ss="${sIdx}">${state.voices[c.v].rests[sIdx] ? 'REST' : c.l}</td>).join('') + </tr>;
+);
+html += <tr><td>${sIdx + 1}</td> + cells.map(c => <td class="clickable-note ${state.voices.at(c.v).rests.at(sIdx) ? 'rest-td' : ''}" data-sv="${c.v}" data-ss="${sIdx}">${state.voices.at(c.v).rests.at(sIdx) ? 'REST' : c.l}</td>).join('') + </tr>;
 });
 $('scoreTableContainer').innerHTML = html + </tbody></table>;
 $('scoreTableContainer').querySelectorAll('[data-sv]').forEach(td => {
-td.onclick = () => { state.voices[Number(td.dataset.sv)].rests[Number(td.dataset.ss)] ^= 1; refreshRestIndicators(); renderScoreTable(); };
+td.onclick = () => {
+const v = Number(td.dataset.sv), st = Number(td.dataset.ss);
+state.voices.at(v).rests[st] = !state.voices.at(v).rests.at(st);
+refreshRestIndicators(); renderScoreTable();
+};
 });
 };
 $('btnViewScore').onclick = () => { renderScoreTable(); $('scoreModal').classList.add('open'); };
 $('btnCloseScore').onclick = () => $('scoreModal').classList.remove('open');
 $('btnToggleStepRest').onclick = () => {
-const allR = state.voices.every(v => v.rests[currentStep]);
+const allR = state.voices.every(v => v.rests.at(currentStep));
 state.voices.forEach(v => { v.rests[currentStep] = !allR; });
 refreshRestIndicators(); renderScoreTable();
 };
 $('btnClearRests').onclick = () => { state.voices.forEach(v => v.rests.fill(false)); refreshRestIndicators(); renderScoreTable(); };
 window.addEventListener('keydown', (e) => {
-if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+if (Array.of('INPUT', 'SELECT', 'TEXTAREA').includes(e.target.tagName)) return;
 if (e.code === 'Space') { e.preventDefault(); isHolding ? toggleFermataHold() : (isPlaying ? handlePause() : handlePlay()); }
 else if (e.key === 'h' || e.key === 'H') toggleFermataHold();
 else if (e.code === 'ArrowRight') { currentStep = (currentStep + 1) % 28; updateTransportUI(); updateLiveNotes(null); if (isHolding) startHoldNotes(); }
@@ -594,25 +599,25 @@ $('btnApplyCode').onclick = () => {
 const raw = $('txtPresetCode').value.trim();
 try { applyStateObj(JSON.parse(raw.startsWith('MARTYRS1:') ? decodeURIComponent(escape(atob(raw.slice(9)))) : raw)); $('codeModal').classList.remove('open'); showToast('Preset loaded!'); } catch { showToast('Invalid preset code'); }
 };
-$('btnSaveJson').onclick = () => downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), martyrs-${ROOT_SPECS[state.rootPc].label}-${state.mode}.json);
+$('btnSaveJson').onclick = () => downloadBlob(new Blob(Array.of(JSON.stringify(state, null, 2)), { type: 'application/json' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.json);
 $('btnLoadJson').onclick = () => $('fileJsonInput').click();
 $('fileJsonInput').onchange = (e) => {
-const f = e.target.files[0]; if (!f) return;
+const f = e.target.files.item(0); if (!f) return;
 const r = new FileReader(); r.onload = () => { try { applyStateObj(JSON.parse(r.result)); showToast('JSON loaded!'); } catch { showToast('Invalid JSON'); } };
 r.readAsText(f);
 };
 $('btnExportWav').onclick = async () => {
 showToast('Rendering WAV...');
 const arr = computeArrangement(), order = getOrderedStepIndices();
-const totalDur = order.reduce((sum, idx) => sum + arr[idx].dur, 0) + state.revDecay + 0.5;
+const totalDur = order.reduce((sum, idx) => sum + arr.at(idx).dur, 0) + state.revDecay + 0.5;
 const sr = 44100, off = new OfflineAudioContext(2, Math.ceil(totalDur * sr), sr);
 const bus = off.createGain(); bus.connect(off.destination);
 let t = 0.05;
 order.forEach(sIdx => {
-const s = arr[sIdx];
-[s.m1, s.m2, s.t1, s.t2, s.dr].forEach((m, idx) => {
-if (!isVoiceAudible(idx) || state.voices[idx].rests[sIdx]) return;
-const v = state.voices[idx];
+const s = arr.at(sIdx);
+Array.of(s.m1, s.m2, s.t1, s.t2, s.dr).forEach((m, idx) => {
+if (!isVoiceAudible(idx) || state.voices.at(idx).rests.at(sIdx)) return;
+const v = state.voices.at(idx);
 synthesizeTone(off, bus, midiToFreq(m), t, s.dur * (state.noteSustain / 100), v.instrument, v.vol, v.pan, false, idx === 4);
 });
 t += s.dur;
@@ -622,37 +627,37 @@ const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s
 ws(0, 'RIFF'); view.setUint32(4, len - 8, true); ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numCh, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, len - 44, true);
 let p = 44; const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
 for (let i = 0; i < buf.length; i++) {
-const a = Math.max(-1, Math.min(1, c0[i])), b = Math.max(-1, Math.min(1, c1[i]));
+const a = Math.max(-1, Math.min(1, c0.at(i))), b = Math.max(-1, Math.min(1, c1.at(i)));
 view.setInt16(p, a < 0 ? a * 0x8000 : a * 0x7FFF, true); p += 2;
 view.setInt16(p, b < 0 ? b * 0x8000 : b * 0x7FFF, true); p += 2;
 }
-downloadBlob(new Blob([out], { type: 'audio/wav' }), martyrs-${ROOT_SPECS[state.rootPc].label}-${state.mode}.wav);
+downloadBlob(new Blob(Array.of(out), { type: 'audio/wav' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.wav);
 showToast('WAV exported!');
 };
 $('btnExportMidi').onclick = () => {
 const arr = computeArrangement(), order = getOrderedStepIndices(), ppq = 480, mpqn = Math.round(60000000 / state.tempo);
-const vl = (v) => { const b = [v & 0x7F]; while ((v >>= 7) > 0) b.unshift((v & 0x7F) | 0x80); return b; };
-const tracks = [[0x00, 0xFF, 0x51, 0x03, (mpqn >> 16) & 0xFF, (mpqn >> 8) & 0xFF, mpqn & 0xFF, 0x00, 0xFF, 0x2F, 0x00]];
-['m1', 'm2', 't1', 't2', 'dr'].forEach((k, ch) => {
-const ev = []; let d = 0;
+const vl = (v) => { const b = Array.of(v & 0x7F); while ((v >>= 7) > 0) b.unshift((v & 0x7F) | 0x80); return b; };
+const tracks = Array.of(Array.of(0x00, 0xFF, 0x51, 0x03, (mpqn >> 16) & 0xFF, (mpqn >> 8) & 0xFF, mpqn & 0xFF, 0x00, 0xFF, 0x2F, 0x00));
+Array.of('m1', 'm2', 't1', 't2', 'dr').forEach((k, ch) => {
+const ev = Array.of(); let d = 0;
 order.forEach(sIdx => {
-const s = arr[sIdx], tk = Math.round((s.dur / (60 / state.tempo)) * ppq);
-if (state.voices[ch].rests[sIdx]) d += tk;
+const s = arr.at(sIdx), tk = Math.round((s.dur / (60 / state.tempo)) * ppq);
+if (state.voices.at(ch).rests.at(sIdx)) d += tk;
 else { ev.push(...vl(d), 0x90 | ch, s[k] & 0x7F, 90, ...vl(tk), 0x80 | ch, s[k] & 0x7F, 0); d = 0; }
 });
 ev.push(...vl(d), 0xFF, 0x2F, 0x00); tracks.push(ev);
 });
-const bytes = [0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, tracks.length, (ppq >> 8) & 0xFF, ppq & 0xFF];
+const bytes = Array.of(0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, tracks.length, (ppq >> 8) & 0xFF, ppq & 0xFF);
 tracks.forEach(tr => bytes.push(0x4D, 0x54, 0x72, 0x6B, (tr.length >> 24) & 0xFF, (tr.length >> 16) & 0xFF, (tr.length >> 8) & 0xFF, tr.length & 0xFF, ...tr));
-downloadBlob(new Blob([new Uint8Array(bytes)], { type: 'audio/midi' }), martyrs-${ROOT_SPECS[state.rootPc].label}-${state.mode}.mid);
+downloadBlob(new Blob(Array.of(new Uint8Array(bytes)), { type: 'audio/midi' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.mid);
 showToast('MIDI exported!');
 };
 $('btnExportXml').onclick = () => {
 const arr = computeArrangement(), order = getOrderedStepIndices();
-const parts = ['m1', 'm2', 't1', 't2', 'dr'].map((k, idx) => {
+const parts = Array.of('m1', 'm2', 't1', 't2', 'dr').map((k, idx) => {
 const notes = order.map(sIdx => {
-const s = arr[sIdx], type = state.timeSignature === '6/8' ? ((state.compoundPattern === 'long-short' ? sIdx % 2 === 0 : sIdx % 2 === 1) ? 'quarter' : 'eighth') : 'quarter';
-if (state.voices[idx].rests[sIdx]) return <note><rest/><duration>1</duration><type>${type}</type></note>;
+const s = arr.at(sIdx), type = state.timeSignature === '6/8' ? ((state.compoundPattern === 'long-short' ? sIdx % 2 === 0 : sIdx % 2 === 1) ? 'quarter' : 'eighth') : 'quarter';
+if (state.voices.at(idx).rests.at(sIdx)) return <note><rest/><duration>1</duration><type>${type}</type></note>;
 const m = s[k], pc = ((m % 12) + 12) % 12, sp = spellPitchClass(pc, k === 'm1' ? s.m1Deg : (k === 'm2' ? s.m2Deg : (k === 'dr' ? 0 : getTriadDegreeForMidi(m))));
 let oct = Math.floor(m / 12) - 1;
 if (sp.step === 'C' && sp.alter < 0 && pc === 11) oct += 1;
@@ -662,7 +667,7 @@ return <note><pitch><step>${sp.step}</step>${sp.alter ? ${sp.alter} : ''}<octave
 return <part id="P${idx + 1}"><measure number="1">${notes}</measure></part>;
 }).join('');
 const pl = state.voices.map((v, i) => <score-part id="P${i + 1}"><part-name>${v.name}</part-name></score-part>).join('');
-downloadBlob(new Blob([<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list>${pl}</part-list>${parts}</score-partwise>], { type: 'application/vnd.recordare.musicxml+xml' }), martyrs-${ROOT_SPECS[state.rootPc].label}-${state.mode}.musicxml);
+downloadBlob(new Blob(Array.of(<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list>${pl}</part-list>${parts}</score-partwise>), { type: 'application/vnd.recordare.musicxml+xml' }), martyrs-${ROOT_SPECS.at(state.rootPc).label}-${state.mode}.musicxml);
 showToast('MusicXML exported!');
 };
 }
