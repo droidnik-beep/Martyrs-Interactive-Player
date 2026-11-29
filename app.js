@@ -291,15 +291,15 @@ if (!isHolding) {
 isHolding = true; wasPlayingBeforeHold = isPlaying;
 playSessionId++; clearTimeout(stepTimeoutId); isPlaying = false;
 startHoldNotes(); updateTransportUI(); updateLiveNotes(null);
-showToast('&#119056;' Fermata Hold ON \u2014 Sustaining Step ${currentStep + 1});
-} else {
-isHolding = false; stopHoldNotes(); updateTransportUI();
-if (wasPlayingBeforeHold) {
-wasPlayingBeforeHold = false; ensureAudio(); playSessionId++;
-isPlaying = true; isPaused = false; updateTransportUI();
-advanceOneStepAndSchedule(playSessionId);
-} else showToast(''&#119056;' Fermata Hold released');
-}
+    showToast('Fermata Hold ON - Sustaining Step ' + (currentStep + 1));
+  } else {
+    isHolding = false; stopHoldNotes(); updateTransportUI();
+    if (wasPlayingBeforeHold) {
+      wasPlayingBeforeHold = false; ensureAudio(); playSessionId++;
+      isPlaying = true; isPaused = false; updateTransportUI();
+      advanceOneStepAndSchedule(playSessionId);
+    } else showToast('Fermata Hold released');
+  }
 }
 function startContinuousDrone(midi) {
 stopDrone();
@@ -387,15 +387,15 @@ $('btnPlay').classList.toggle('active', isPlaying);
 $('btnPause').classList.toggle('active', isPaused);
 $('btnLoop').textContent = Loop Play: ${state.loop ? 'ON' : 'OFF'};
 $('btnLoop').classList.toggle('active', state.loop);
-$('btnFermataHold').textContent = isHolding ? '\u{1D110} Fermata Hold: ON' : '\u{1D110} Fermata Hold: OFF';
-$('btnFermataHold').classList.toggle('active', isHolding);
+$('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
+$('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
 $('btnRetrograde').textContent = Retrograde: ${state.retrograde ? 'ON' : 'OFF'};
 $('btnRetrograde').classList.toggle('active', state.retrograde);
 $('btnAbLoop').textContent = A/B Loop: ${state.abLoop ? 'ON' : 'OFF'} (${state.loopA + 1}\u2013${state.loopB + 1});
 $('btnAbLoop').classList.toggle('active', state.abLoop);
 const dir = state.retrograde ? 'Retrograde' : 'Forward';
 const r = $('stepReadout');
-r.textContent = isHolding ? \u{1D110} HOLDING Step ${currentStep + 1} / 28 : Step ${currentStep + 1} / 28 (${dir});
+r.textContent = isHolding ? ('HOLDING Step ' + (currentStep + 1) + ' / 28') : ('Step ' + (currentStep + 1) + ' / 28 (' + dir + ')');
 r.classList.toggle('hold-badge', isHolding);
 $('timelineProgress').style.width = (((currentStep + 1) / 28) * 100) + '%';
 const ab = $('abRegion');
