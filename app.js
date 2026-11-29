@@ -1,31 +1,23 @@
 (() => {
   const ROOT_SPECS = [
-    { pc: 0,  label: 'C',  letter: 0, alter: 0 },
-    { pc: 1,  label: 'Db', letter: 1, alter: -1 },
-    { pc: 2,  label: 'D',  letter: 1, alter: 0 },
-    { pc: 3,  label: 'Eb', letter: 2, alter: -1 },
-    { pc: 4,  label: 'E',  letter: 2, alter: 0 },
-    { pc: 5,  label: 'F',  letter: 3, alter: 0 },
-    { pc: 6,  label: 'Gb', letter: 4, alter: -1 },
-    { pc: 7,  label: 'G',  letter: 4, alter: 0 },
-    { pc: 8,  label: 'Ab', letter: 5, alter: -1 },
-    { pc: 9,  label: 'A',  letter: 5, alter: 0 },
-    { pc: 10, label: 'Bb', letter: 6, alter: -1 },
-    { pc: 11, label: 'B',  letter: 6, alter: 0 }
+    { pc: 0, label: 'C', letter: 0, alter: 0 }, { pc: 1, label: 'Db', letter: 1, alter: -1 },
+    { pc: 2, label: 'D', letter: 1, alter: 0 }, { pc: 3, label: 'Eb', letter: 2, alter: -1 },
+    { pc: 4, label: 'E', letter: 2, alter: 0 }, { pc: 5, label: 'F', letter: 3, alter: 0 },
+    { pc: 6, label: 'Gb', letter: 4, alter: -1 }, { pc: 7, label: 'G', letter: 4, alter: 0 },
+    { pc: 8, label: 'Ab', letter: 5, alter: -1 }, { pc: 9, label: 'A', letter: 5, alter: 0 },
+    { pc: 10, label: 'Bb', letter: 6, alter: -1 }, { pc: 11, label: 'B', letter: 6, alter: 0 }
   ];
   const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
   const NATURAL_PC =;
-  const INSTRUMENTS = ['Cathedral Choir', 'Wooden Recorder', 'String Ensemble', 'Pipe Organ', 'Tubular Bells', 'Prepared Piano/Celesta'];
-  const MODE_ORDER = ['Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian', 'Locrian', 'Hypolocrian'];
+  const INSTRUMENTS = ['Cathedral Choir', 'String Ensemble', 'Pipe Organ'];
+  const MODE_ORDER = ['Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian'];
   const MODES = {
     Dorian:       { intervals:, hypo: false },
     Hypodorian:   { intervals:, hypo: true  },
     Aeolian:      { intervals:, hypo: false },
     Hypoaeolian:  { intervals:, hypo: true  },
     Phrygian:     { intervals:, hypo: false },
-    Hypophrygian: { intervals:, hypo: true  },
-    Locrian:      { intervals:, hypo: false },
-    Hypolocrian:  { intervals:, hypo: true  }
+    Hypophrygian: { intervals:, hypo: true  }
   };
   const MELODY_PATTERN = [
     { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
@@ -39,10 +31,7 @@
   ];
   const TEMPERAMENTS = {
     Equal:,
-    Pythagorean:  [0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78],
-    Meantone:     [0, -23.95, -6.84, 10.26, -13.69, 3.42, -20.53, -3.42, -27.37, -10.26, 6.84, -17.11],
-    Just:         [0, 11.73, 3.91, 15.64, -13.69, -1.96, -9.78, 1.96, 13.69, -15.64, 17.58, -11.73],
-    Werckmeister: [0, -9.78, -7.82, -5.87, -9.78, -1.96, -11.73, -3.91, -7.82, -11.73, -3.91, -7.82]
+    Pythagorean: [0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78]
   };
 
   const state = {
@@ -67,11 +56,9 @@
 
   const $ = (id) => document.getElementById(id);
   function showToast(msg) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    const el = $('toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   function spellPitchClass(pc, preferredDegree = null) {
@@ -106,12 +93,12 @@
 
   function midiToFreq(midi) {
     const semi = (((midi % 12) - state.rootPc) + 12) % 12;
-    const cents = TEMPERAMENTS[state.temperament][semi] || 0;
+    const cents = (TEMPERAMENTS[state.temperament] || TEMPERAMENTS.Equal)[semi] || 0;
     return 440 * Math.pow(2, (midi - 69 + cents / 100) / 12);
   }
 
   function getTriadIntervals() {
-    return state.triadQuality === 'fifth' ? [0, 7] : (state.triadQuality === 'dim' ? [0, 3, 6] : [0, 3, 7]);
+    return state.triadQuality === 'fifth' ? [0, 7] :;
   }
 
   function getStepDurationSec(stepIdx) {
@@ -122,7 +109,7 @@
   }
 
   function pickTintinnabuliNote(targetMidi, pool, rule, pos, stepIdx) {
-    let dir = rule === 'superior' ? 'sup' : (rule === 'inferior' ? 'inf' : (rule === 'alt-sup-inf' ? (stepIdx % 2 === 0 ? 'sup' : 'inf') : (stepIdx % 2 === 0 ? 'inf' : 'sup')));
+    const dir = rule === 'superior' ? 'sup' : (rule === 'inferior' ? 'inf' : (rule === 'alt-sup-inf' ? (stepIdx % 2 === 0 ? 'sup' : 'inf') : (stepIdx % 2 === 0 ? 'inf' : 'sup')));
     if (dir === 'sup') {
       const above = pool.filter(n => n > targetMidi);
       return above[Math.min(pos - 1, above.length - 1)] || targetMidi + 12;
@@ -206,23 +193,26 @@
 
   function isVoiceAudible(idx) {
     const anySolo = state.voices.some(v => v.solo);
+    return anySolo ? state.voices[idx].solo : true;
+  }
+
+  function synthesizeTone(ctx, dest, freq, startTime, duration, instrument, gainVal, panVal, continuous = false, isDrone = false) {
+    const panner = ctx.createStereoPanner();
+    panner.pan.setValueAtTime(panVal, startTime);
+    const env = ctx.createGain();
+
+    if (isDrone) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(950, startTime);
+      env.connect(filter);
+      filter.connect(panner);
+    } else {
+      env.connect(panner);
+    }
+    panner.connect(dest);
+
 Use code with caution.
-return anySolo ? state.voices[idx].solo : true;
-}
-function synthesizeTone(ctx, dest, freq, startTime, duration, instrument, gainVal, panVal, continuous = false, isDrone = false) {
-const panner = ctx.createStereoPanner();
-panner.pan.setValueAtTime(panVal, startTime);
-const env = ctx.createGain();
-if (isDrone) {
-const filter = ctx.createBiquadFilter();
-filter.type = 'lowpass';
-filter.frequency.setValueAtTime(950, startTime);
-env.connect(filter);
-filter.connect(panner);
-} else {
-env.connect(panner);
-}
-panner.connect(dest);
 const nodes = [];
 const addOsc = (type, mult, amp, detune = 0) => {
 const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -240,24 +230,15 @@ let attack = 0.06, release = 0.28;
 if (isDrone) {
 attack = 0.16; release = 0.35;
 addOsc('sine', 1, 0.55, -3); addOsc('triangle', 1, 0.38, 3); addOsc('sine', 2, 0.45, 0); addOsc('sine', 3, 0.20, 0);
-} else if (instrument === 'Cathedral Choir') {
-attack = 0.14; release = 0.35;
-addOsc('sine', 1, 0.55, -4); addOsc('triangle', 1, 0.35, 4); addOsc('sine', 2, 0.12, 0);
-} else if (instrument === 'Wooden Recorder') {
-attack = 0.05; release = 0.18;
-addOsc('sine', 1, 0.72, 0); addOsc('triangle', 2, 0.14, 2);
 } else if (instrument === 'String Ensemble') {
 attack = 0.12; release = 0.32;
 addOsc('sawtooth', 1, 0.25, -6); addOsc('sawtooth', 1, 0.25, 6); addOsc('triangle', 1, 0.35, 0);
 } else if (instrument === 'Pipe Organ') {
 attack = 0.03; release = 0.22;
 addOsc('sine', 1, 0.48, 0); addOsc('sine', 2, 0.28, 0); addOsc('sine', 0.5, 0.24, 0);
-} else if (instrument === 'Tubular Bells') {
-attack = 0.008; release = 0.85;
-addOsc('sine', 1, 0.65, 0); addOsc('sine', 2.756, 0.22, 0); addOsc('sine', 5.404, 0.10, 0);
 } else {
-attack = 0.01; release = 0.55;
-addOsc('triangle', 1, 0.62, 0); addOsc('sine', 2, 0.28, 3); addOsc('sine', 4, 0.10, -3);
+attack = 0.14; release = 0.35;
+addOsc('sine', 1, 0.55, -4); addOsc('triangle', 1, 0.35, 4); addOsc('sine', 2, 0.12, 0);
 }
 const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.55 : 0.28));
 env.gain.setValueAtTime(0.0001, startTime);
@@ -382,7 +363,7 @@ stepTimeoutId = setTimeout(() => { if (session === playSessionId && isPlaying &&
 }
 function getTriadDegreeForMidi(midi) {
 const rel = (((midi % 12) - state.rootPc) + 12) % 12;
-return rel === 0 ? 0 : (rel === 3 ? 2 : ((rel === 6 || rel === 7) ? 4 : null));
+return rel === 0 ? 0 : (rel === 3 ? 2 : (rel === 7 ? 4 : null));
 }
 function updateLiveNotes(stepData) {
 const s = stepData || computeArrangement()[currentStep];
@@ -436,6 +417,7 @@ function renderVoicesUI() {
 const list = $('voiceList');
 list.innerHTML = '';
 state.voices.forEach((v, idx) => {
+if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
 if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
 const strip = document.createElement('div');
 strip.className = 'voice-strip';
@@ -492,15 +474,13 @@ $('btnHypoOct').classList.toggle('active', state.hypoOctaveUp);
 updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement()[currentStep].dr);
 };
 const setTriad = (q) => {
-state.triadQuality = q;
-$('btnTriadMinor').classList.toggle('active', q === 'minor');
-$('btnTriadFifth').classList.toggle('active', q === 'fifth');
-$('btnTriadDim').classList.toggle('active', q === 'dim');
+state.triadQuality = q === 'fifth' ? 'fifth' : 'minor';
+$('btnTriadMinor').classList.toggle('active', state.triadQuality === 'minor');
+$('btnTriadFifth').classList.toggle('active', state.triadQuality === 'fifth');
 updateTuningUI();
 };
 $('btnTriadMinor').onclick = () => setTriad('minor');
 $('btnTriadFifth').onclick = () => setTriad('fifth');
-$('btnTriadDim').onclick = () => setTriad('dim');
 $('selTemperament').onchange = (e) => { state.temperament = e.target.value; updateTuningUI(); };
 $('btnPlay').onclick = handlePlay;
 $('btnPause').onclick = handlePause;
@@ -518,7 +498,7 @@ $('btnAbLoop').onclick = () => { state.abLoop = !state.abLoop; if (!isPlaying &&
 $('btnClearAb').onclick = () => { state.abLoop = false; state.loopA = 6; state.loopB = 9; updateTransportUI(); showToast('A/B Loop reset to Steps 7\u201310'); };
 for (let i = 0; i < 28; i++) {
 const div = document.createElement('div');
-div.className = 'step-tick' + ([0, 7, 14, 22].includes(i) ? ' phrase-start' : '');
+div.className = 'step-tick' + ([0, 7, 14, 21].includes(i) ? ' phrase-start' : '');
 div.textContent = i + 1;
 $('stepTicks').appendChild(div);
 }
@@ -599,6 +579,9 @@ else if (e.code === 'ArrowLeft') { currentStep = (currentStep + 27) % 28; update
 });
 const applyStateObj = (obj) => {
 Object.assign(state, obj);
+if (!MODES[state.mode]) state.mode = 'Phrygian';
+if (!TEMPERAMENTS[state.temperament]) state.temperament = 'Equal';
+if (state.triadQuality === 'dim') state.triadQuality = 'minor';
 renderRootGrid(); renderVoicesUI(); updateTuningUI(); updateTransportUI();
 };
 $('btnCopyCode').onclick = async () => {
