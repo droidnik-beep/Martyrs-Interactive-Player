@@ -8,16 +8,16 @@
     { pc: 10, label: 'Bb', letter: 6, alter: -1 }, { pc: 11, label: 'B', letter: 6, alter: 0 }
   ];
   const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-  const NATURAL_PC = new Array(0, 2, 4, 5, 7, 9, 11);
+  const NATURAL_PC = [0, 2, 4, 5, 7, 9, 11];
   const INSTRUMENTS = ['Cathedral Choir', 'String Ensemble', 'Pipe Organ'];
   const MODE_ORDER = ['Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian'];
   const MODES = {
-    Dorian:       { intervals: new Array(0, 2, 3, 5, 7, 9, 10), hypo: false },
-    Hypodorian:   { intervals: new Array(0, 2, 3, 5, 7, 9, 10), hypo: true  },
-    Aeolian:      { intervals: new Array(0, 2, 3, 5, 7, 8, 10), hypo: false },
-    Hypoaeolian:  { intervals: new Array(0, 2, 3, 5, 7, 8, 10), hypo: true  },
-    Phrygian:     { intervals: new Array(0, 1, 3, 5, 7, 8, 10), hypo: false },
-    Hypophrygian: { intervals: new Array(0, 1, 3, 5, 7, 8, 10), hypo: true  }
+    Dorian:       { intervals: [0, 2, 3, 5, 7, 9, 10], hypo: false },
+    Hypodorian:   { intervals: [0, 2, 3, 5, 7, 9, 10], hypo: true  },
+    Aeolian:      { intervals: [0, 2, 3, 5, 7, 8, 10], hypo: false },
+    Hypoaeolian:  { intervals: [0, 2, 3, 5, 7, 8, 10], hypo: true  },
+    Phrygian:     { intervals: [0, 1, 3, 5, 7, 8, 10], hypo: false },
+    Hypophrygian: { intervals: [0, 1, 3, 5, 7, 8, 10], hypo: true  }
   };
   const MELODY_PATTERN = [
     { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
@@ -30,11 +30,11 @@
     { deg: 1, oct: 0 }, { deg: 0, oct: 0 }
   ];
   const TEMPERAMENTS = {
-    Equal:       new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    Pythagorean: new Array(0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78)
+    Equal:       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    Pythagorean: [0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78]
   };
-  const CADENCE_STEPS = new Array(7, 13, 21, 27);
-  const PHRASE_STARTS = new Array(0, 8, 14, 22);
+  const CADENCE_STEPS = [7, 13, 21, 27];
+  const PHRASE_STARTS = [0, 8, 14, 22];
 
   const state = {
     mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
@@ -100,7 +100,7 @@
   }
 
   function getTriadIntervals() {
-    return state.triadQuality === 'fifth' ? new Array(0, 7) : new Array(0, 3, 7);
+    return state.triadQuality === 'fifth' ? [0, 7] : [0, 3, 7];
   }
 
   function getStepDurationSec(stepIdx) {
@@ -206,218 +206,10 @@
     if (isDrone) {
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-(() => {
-  const ROOT_SPECS = [
-    { pc: 0, label: 'C', letter: 0, alter: 0 }, { pc: 1, label: 'Db', letter: 1, alter: -1 },
-    { pc: 2, label: 'D', letter: 1, alter: 0 }, { pc: 3, label: 'Eb', letter: 2, alter: -1 },
-    { pc: 4, label: 'E', letter: 2, alter: 0 }, { pc: 5, label: 'F', letter: 3, alter: 0 },
-    { pc: 6, label: 'Gb', letter: 4, alter: -1 }, { pc: 7, label: 'G', letter: 4, alter: 0 },
-    { pc: 8, label: 'Ab', letter: 5, alter: -1 }, { pc: 9, label: 'A', letter: 5, alter: 0 },
-    { pc: 10, label: 'Bb', letter: 6, alter: -1 }, { pc: 11, label: 'B', letter: 6, alter: 0 }
-  ];
-  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-  const NATURAL_PC = new Array(0, 2, 4, 5, 7, 9, 11);
-  const INSTRUMENTS = ['Cathedral Choir', 'String Ensemble', 'Pipe Organ'];
-  const MODE_ORDER = ['Dorian', 'Hypodorian', 'Aeolian', 'Hypoaeolian', 'Phrygian', 'Hypophrygian'];
-  const MODES = {
-    Dorian:       { intervals: new Array(0, 2, 3, 5, 7, 9, 10), hypo: false },
-    Hypodorian:   { intervals: new Array(0, 2, 3, 5, 7, 9, 10), hypo: true  },
-    Aeolian:      { intervals: new Array(0, 2, 3, 5, 7, 8, 10), hypo: false },
-    Hypoaeolian:  { intervals: new Array(0, 2, 3, 5, 7, 8, 10), hypo: true  },
-    Phrygian:     { intervals: new Array(0, 1, 3, 5, 7, 8, 10), hypo: false },
-    Hypophrygian: { intervals: new Array(0, 1, 3, 5, 7, 8, 10), hypo: true  }
-  };
-  const MELODY_PATTERN = [
-    { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
-    { deg: 2, oct: 0 }, { deg: 1, oct: 0 }, { deg: 0, oct: 0 }, { deg: 4, oct: 0 },
-    { deg: 6, oct: 0 }, { deg: 5, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
-    { deg: 4, oct: 0 }, { deg: 4, oct: 0 },
-    { deg: 4, oct: 0 }, { deg: 6, oct: 0 }, { deg: 0, oct: 1 }, { deg: 6, oct: 0 },
-    { deg: 5, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 }, { deg: 4, oct: 0 },
-    { deg: 2, oct: 0 }, { deg: 3, oct: 0 }, { deg: 4, oct: 0 }, { deg: 2, oct: 0 },
-    { deg: 1, oct: 0 }, { deg: 0, oct: 0 }
-  ];
-  const TEMPERAMENTS = {
-    Equal:       new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    Pythagorean: new Array(0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78)
-  };
-  const CADENCE_STEPS = new Array(7, 13, 21, 27);
-  const PHRASE_STARTS = new Array(0, 8, 14, 22);
-
-  const state = {
-    mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
-    temperament: 'Equal', a4Hz: 440, tempo: 54, timeSignature: '4/4',
-    compoundPattern: 'long-short', noteSustain: 105, loop: true, retrograde: false,
-    abLoop: false, loopA: 6, loopB: 9, t1Rule: 'alt-sup-inf', t1Pos: 2,
-    t2Rule: 'alt-inf-sup', t2Pos: 2, droneContinuous: true, revMix: 0.35, revDecay: 2.4,
-    voices: [
-      { id: 'm1', name: 'M-Voice 1 (Melody)', instrument: 'Cathedral Choir', vol: 0.85, pan: -0.15, oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 'm2', name: 'M-Voice 2 (Mirror)', instrument: 'Cathedral Choir', vol: 0.72, pan: 0.15,  oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 't1', name: 'T-Voice 1 (Bell 1)', instrument: 'Cathedral Choir', vol: 0.75, pan: -0.45, oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 't2', name: 'T-Voice 2 (Bell 2)', instrument: 'Cathedral Choir', vol: 0.75, pan: 0.45,  oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 'dr', name: 'Drone (Pedal)',      instrument: 'Cathedral Choir', vol: 0.85, pan: 0.0,   oct: 0, solo: false, rests: new Array(28).fill(false) }
-    ]
-  };
-
-  let isPlaying = false, isPaused = false, isHolding = false, wasPlayingBeforeHold = false;
-  let currentStep = 0, playSessionId = 0, stepTimeoutId = null;
-  let audioCtx = null, masterVoiceBus = null, masterExprGain = null, dryGain = null, wetGain = null, convolver = null;
-  let activeDroneState = null, activeHoldNodes = [];
-
-  const $ = (id) => document.getElementById(id);
-  function showToast(msg) {
-    const el = $('toast'); if (!el) return;
-    el.textContent = msg; el.classList.add('show');
-    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function spellPitchClass(pc, preferredDegree = null) {
-    const rootSpec = ROOT_SPECS[state.rootPc], scale = MODES[state.mode].intervals;
-    const rel = ((pc - state.rootPc) + 12) % 12;
-    let deg = preferredDegree;
-    if (deg === null) {
-      const idx = scale.indexOf(rel);
-      deg = idx !== -1 ? idx : (rel === 6 ? 4 : (rel === 1 ? 1 : (rel === 8 ? 5 : null)));
-    }
-    if (deg !== null) {
-      const letterIdx = (rootSpec.letter + deg) % 7;
-      let diff = (pc - NATURAL_PC[letterIdx] + 12) % 12;
-      if (diff > 6) diff -= 12;
-      const suffixes = { '-2': 'bb', '-1': 'b', '0': '', '1': '#', '2': '##' };
-      if (suffixes[String(diff)] !== undefined) {
-        return { step: LETTERS[letterIdx], alter: diff, label: LETTERS[letterIdx] + suffixes[String(diff)] };
-      }
-    }
-    const fb = ROOT_SPECS[pc];
-    return { step: fb.label, alter: fb.alter, label: fb.label };
-  }
-
-  function midiToName(midi, preferredDegree = null) {
-    const pc = ((midi % 12) + 12) % 12;
-    let oct = Math.floor(midi / 12) - 1;
-    const sp = spellPitchClass(pc, preferredDegree);
-    if (sp.step === 'C' && sp.alter < 0 && pc === 11) oct += 1;
-    if (sp.step === 'B' && sp.alter > 0 && pc === 0) oct -= 1;
-    return sp.label + oct;
-  }
-
-  function midiToFreq(midi) {
-    const semi = (((midi % 12) - state.rootPc) + 12) % 12;
-    const cents = (TEMPERAMENTS[state.temperament] || TEMPERAMENTS.Equal)[semi] || 0;
-    return 440 * Math.pow(2, (midi - 69 + cents / 100) / 12);
-  }
-
-  function getTriadIntervals() {
-    return state.triadQuality === 'fifth' ? new Array(0, 7) : new Array(0, 3, 7);
-  }
-
-  function getStepDurationSec(stepIdx) {
-    const q = 60 / state.tempo;
-    if (state.timeSignature === '4/4') return CADENCE_STEPS.includes(stepIdx) ? q * 1.5 : q;
-    const eighth = q / 2, even = stepIdx % 2 === 0;
-    return state.compoundPattern === 'long-short' ? (even ? eighth * 2 : eighth) : (even ? eighth : eighth * 2);
-  }
-
-  function pickTintinnabuliNote(targetMidi, pool, rule, pos, stepIdx) {
-    const dir = rule === 'superior' ? 'sup' : (rule === 'inferior' ? 'inf' : (rule === 'alt-sup-inf' ? (stepIdx % 2 === 0 ? 'sup' : 'inf') : (stepIdx % 2 === 0 ? 'inf' : 'sup')));
-    if (dir === 'sup') {
-      const above = pool.filter(n => n > targetMidi);
-      return above[Math.min(pos - 1, above.length - 1)] || targetMidi + 12;
-    }
-    const below = pool.filter(n => n < targetMidi).reverse();
-    return below[Math.min(pos - 1, below.length - 1)] || targetMidi - 12;
-  }
-
-  function computeArrangement() {
-    const modeObj = MODES[state.mode], scale = modeObj.intervals, isHypo = modeObj.hypo;
-    const rootBase = 48 + state.rootPc + ((isHypo && state.hypoOctaveUp) ? 12 : 0);
-    const triadInts = getTriadIntervals(), pool = [];
-    for (let oct = 1; oct <= 8; oct++) triadInts.forEach(iv => pool.push(oct * 12 + state.rootPc + iv));
-    pool.sort((a, b) => a - b);
-
-    return MELODY_PATTERN.map((pat, i) => {
-      const octOff = (isHypo && pat.deg >= 4 && pat.oct === 0) ? pat.oct - 1 : pat.oct;
-      const m1Raw = rootBase + scale[pat.deg] + octOff * 12;
-      const m2Deg = (pat.deg - 2 + 7) % 7;
-      const m2Raw = rootBase + scale[m2Deg] + (pat.deg < 2 ? octOff - 1 : octOff) * 12;
-      return {
-        stepIdx: i,
-        m1: m1Raw + state.voices[0].oct * 12,
-        m2: m2Raw + state.voices[1].oct * 12,
-        t1: pickTintinnabuliNote(m1Raw, pool, state.t1Rule, state.t1Pos, i) + state.voices[2].oct * 12,
-        t2: pickTintinnabuliNote(m1Raw, pool, state.t2Rule, state.t2Pos, i) + state.voices[3].oct * 12,
-        dr: (rootBase - 12) + state.voices[4].oct * 12,
-        m1Deg: pat.deg, m2Deg, dur: getStepDurationSec(i)
-      };
-    });
-  }
-
-  function getOrderedStepIndices() {
-    const arr = Array.from({ length: 28 }, (_, i) => i);
-    return state.retrograde ? arr.reverse() : arr;
-  }
-
-  function getStartStep() {
-    const hasAb = state.abLoop && state.loopB > state.loopA;
-    return state.retrograde ? (hasAb ? state.loopB : 27) : (hasAb ? state.loopA : 0);
-  }
-
-  function ensureAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      masterExprGain = audioCtx.createGain();
-      dryGain = audioCtx.createGain();
-      wetGain = audioCtx.createGain();
-      convolver = audioCtx.createConvolver();
-      rebuildImpulse();
-      masterExprGain.connect(dryGain);
-      masterExprGain.connect(convolver);
-      convolver.connect(wetGain);
-      dryGain.connect(audioCtx.destination);
-      wetGain.connect(audioCtx.destination);
-      updateReverbGains();
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (!masterVoiceBus) {
-      masterVoiceBus = audioCtx.createGain();
-      masterVoiceBus.connect(masterExprGain);
-    }
-  }
-
-  function rebuildImpulse() {
-    if (!audioCtx || !convolver) return;
-    const rate = audioCtx.sampleRate, len = Math.max(1, Math.floor(rate * state.revDecay));
-    const buf = audioCtx.createBuffer(2, len, rate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-    }
-    convolver.buffer = buf;
-  }
-
-  function updateReverbGains() {
-    if (!dryGain || !wetGain) return;
-    dryGain.gain.value = 1 - state.revMix * 0.5;
-    wetGain.gain.value = state.revMix;
-  }
-
-  function isVoiceAudible(idx) {
-    const anySolo = state.voices.some(v => v.solo);
-    return anySolo ? state.voices[idx].solo : true;
-  }
-
-  function synthesizeTone(ctx, dest, freq, startTime, duration, instrument, gainVal, panVal, continuous = false, isDrone = false) {
-    const panner = ctx.createStereoPanner();
-    panner.pan.setValueAtTime(panVal, startTime);
-    const env = ctx.createGain();
-
-    if (isDrone) {
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-filter.frequency.setValueAtTime(950, startTime);
-env.connect(filter);
-filter.connect(panner);
-} else {
+      filter.frequency.setValueAtTime(950, startTime);
+      env.connect(filter);
+      filter.connect(panner);
+    } else {
 env.connect(panner);
 }
 panner.connect(dest);
