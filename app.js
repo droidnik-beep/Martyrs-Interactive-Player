@@ -347,6 +347,7 @@ env.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(attack, duration
     }
     return { nodes, env, panner };
   }
+
 function stopDrone() {
 if (!activeDroneState || !audioCtx) { activeDroneState = null; return; }
 const d = activeDroneState; activeDroneState = null;
