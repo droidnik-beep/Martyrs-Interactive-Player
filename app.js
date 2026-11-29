@@ -105,7 +105,7 @@
 
   function getStepDurationSec(stepIdx) {
     const q = 60 / state.tempo;
-    if (state.timeSignature === '4/4') return CADENCE_STEPS.includes(stepIdx) ? q * 1.5 : q;
+    if (state.timeSignature === '4/4') return q;
     const eighth = q / 2, even = stepIdx % 2 === 0;
     return state.compoundPattern === 'long-short' ? (even ? eighth * 2 : eighth) : (even ? eighth : eighth * 2);
   }
