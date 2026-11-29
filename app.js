@@ -182,15 +182,20 @@
     const buf = audioCtx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
       const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const white = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+        lp = lp * 0.72 + white * 0.28;
+        d[i] = lp;
+      }
     }
     convolver.buffer = buf;
   }
 
   function updateReverbGains() {
     if (!dryGain || !wetGain) return;
-    dryGain.gain.value = 1 - state.revMix * 0.5;
-    wetGain.gain.value = state.revMix;
+    dryGain.gain.value = 1 - state.revMix * 0.45;
+    wetGain.gain.value = state.revMix * 1.15;
   }
 
   function isVoiceAudible(idx) {
@@ -202,6 +207,95 @@
     const panner = ctx.createStereoPanner();
     panner.pan.setValueAtTime(panVal, startTime);
     const env = ctx.createGain();
+
+    const warmthFilter = ctx.createBiquadFilter();
+    warmthFilter.type = 'lowpass';
+    warmthFilter.frequency.setValueAtTime(isDrone ? 720 : 1950, startTime);
+    warmthFilter.Q.setValueAtTime(0.7, startTime);
+
+    env.connect(warmthFilter);
+    warmthFilter.connect(panner);
+    panner.connect(dest);
+
+    const nodes = Array.of();
+    const addOsc = (type, mult, amp, detune = 0, targetNode = env) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq * mult, startTime);
+      osc.detune.setValueAtTime(detune, startTime);
+      g.gain.setValueAtTime(amp, startTime);
+      osc.connect(g);
+      g.connect(targetNode);
+      osc.start(startTime);
+      if (!continuous) osc.stop(startTime + duration + 0.6);
+      nodes.push(osc);
+      return osc;
+    };
+
+    let attack = 0.08, release = 0.35;
+    if (isDrone) {
+      attack = 0.22; release = 0.45;
+      warmthFilter.frequency.setValueAtTime(680, startTime);
+      addOsc('sine', 1, 0.58, -3);
+      addOsc('triangle', 1, 0.42, 3);
+      addOsc('sine', 2, 0.44, 0);
+      addOsc('sine', 3, 0.16, 0);
+    } else if (instrument === 'String Ensemble') {
+      attack = 0.18; release = 0.45;
+      warmthFilter.frequency.setValueAtTime(1650, startTime);
+      addOsc('sawtooth', 1, 0.24, -8);
+      addOsc('sawtooth', 1, 0.24, 8);
+      addOsc('triangle', 1, 0.38, 0);
+      addOsc('sine', 2, 0.14, 4);
+    } else if (instrument === 'Pipe Organ') {
+      attack = 0.04; release = 0.28;
+      warmthFilter.frequency.setValueAtTime(2400, startTime);
+      addOsc('sine', 1, 0.48, 0);
+      addOsc('sine', 2, 0.28, 0);
+      addOsc('sine', 0.5, 0.26, 0);
+      addOsc('triangle', 3, 0.09, 0);
+    } else {
+      attack = 0.18; release = 0.45;
+      warmthFilter.frequency.setValueAtTime(1750, startTime);
+      const formant1 = ctx.createBiquadFilter();
+      formant1.type = 'bandpass';
+      formant1.frequency.setValueAtTime(620, startTime);
+      formant1.Q.setValueAtTime(2.2, startTime);
+      const formantGain = ctx.createGain();
+      formantGain.gain.setValueAtTime(0.45, startTime);
+      formant1.connect(formantGain);
+      formantGain.connect(env);
+
+      const o1 = addOsc('sine', 1, 0.52, -5);
+      const o2 = addOsc('triangle', 1, 0.34, 5);
+      addOsc('sawtooth', 1, 0.28, 0, formant1);
+      addOsc('sine', 2, 0.10, 0);
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.setValueAtTime(4.8, startTime);
+      lfoGain.gain.setValueAtTime(4.5, startTime);
+      lfo.connect(lfoGain);
+      lfoGain.connect(o1.detune);
+      lfoGain.connect(o2.detune);
+      lfo.start(startTime);
+      if (!continuous) lfo.stop(startTime + duration + 0.6);
+      nodes.push(lfo);
+    }
+
+    const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.58 : 0.30));
+    env.gain.setValueAtTime(0.0001, startTime);
+    if (continuous) {
+      env.gain.linearRampToValueAtTime(peakGain, startTime + attack);
+    } else {
+      env.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(attack, duration * 0.45));
+      const holdEnd = Math.max(startTime + attack, startTime + duration);
+      env.gain.setValueAtTime(peakGain * 0.94, holdEnd);
+      env.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
+    }
+    return { nodes, env, panner };
+  }
+
 
 
 if (isDrone) {
