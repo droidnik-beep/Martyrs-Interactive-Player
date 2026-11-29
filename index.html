@@ -327,3 +327,192 @@
         <button type="button" class="danger" id="btnStop">&#9632; Stop</button>
         <button type="button" class="active" id="btnLoop">Loop Play: ON</button>
         <button type="button" class="fermata-btn" id="btnFermataHold" title="Hold & sustain current step indefinitely; press again to resume (Shortcut: H)">&#119056; Fermata Hold: OFF</button>
+        <button type="button" id="btnRetrograde" title="Traverse steps backward (28 down to 1)">Retrograde: OFF</button>
+        <span class="badge" id="stepReadout">Step 1 / 28 (Forward)</span>
+      </div>
+      <div class="toolbar-row">
+        <button type="button" id="btnSetA" title="Set current step as Loop Start A">Set A</button>
+        <button type="button" id="btnSetB" title="Set current step as Loop End B">Set B</button>
+        <button type="button" id="btnAbLoop">A/B Loop: OFF (7–10)</button>
+        <button type="button" id="btnClearAb" title="Reset A/B Loop to Steps 7–10">Reset A/B</button>
+      </div>
+    </div>
+
+    <div class="scrubber-wrap">
+      <div class="timeline-bar" id="timelineBar" title="Click or drag to scrub">
+        <div class="ab-region" id="abRegion"></div>
+        <div class="timeline-progress" id="timelineProgress" style="width:3.57%;"></div>
+        <div class="step-ticks" id="stepTicks"></div>
+      </div>
+    </div>
+
+    <div class="transport-stack">
+      <div class="stack-block">
+        <div class="toolbar-row">
+          <span class="section-title" style="margin:0 6px 0 0;">Time Signature</span>
+          <button type="button" id="btnTs44" class="active">4/4 (Common)</button>
+          <button type="button" id="btnTs68">6/8 (Compound)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; min-width:210px;">
+          <span style="font-size:0.8rem; color:var(--muted);">Sustain: <strong id="sustainVal">105%</strong></span>
+          <input type="range" id="rngSustain" min="30" max="150" value="105" />
+        </div>
+      </div>
+
+      <div class="stack-block" id="compoundPatternBlock">
+        <div>
+          <span class="section-title" style="margin-right:10px;">Compound Rhythm Pattern (6/8)</span>
+          <button type="button" id="btnPatLongShort" class="active">Long-Short (Quarter + Eighth)</button>
+          <button type="button" id="btnPatShortLong">Short-Long (Eighth + Quarter)</button>
+        </div>
+        <span style="font-size:0.78rem; color:var(--muted);" id="patternHint">Switch to 6/8 to hear alternating pattern</span>
+      </div>
+
+      <div class="stack-block">
+        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:240px;">
+          <span class="section-title" style="margin:0;">Tempo</span>
+          <input type="range" id="rngTempo" min="20" max="140" value="54" style="flex:1;" />
+          <strong id="tempoVal" style="min-width:64px;">54 BPM</strong>
+        </div>
+        <div class="toolbar-row">
+          <button type="button" id="btnBpm27">27 BPM</button>
+          <button type="button" id="btnBpm54">54 BPM</button>
+          <button type="button" id="btnBpm108">108 BPM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <span class="section-title" style="margin:0;">Church Mode (Sharpest &rarr; Flattest)</span>
+        <button type="button" id="btnHypoOct">Hypo +1 Oct: OFF</button>
+      </div>
+      <div class="mode-grid" id="modeGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Tintinnabuli Triad & Historical Tuning</div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">T-Voice Triad Quality (<span id="triadNotesReadout">Bb - Db - F</span>)</div>
+        <div class="toolbar-row">
+          <button type="button" id="btnTriadMinor" class="active">Minor Triad (1-b3-5)</button>
+          <button type="button" id="btnTriadFifth">Open Fifth (1-5)</button>
+        </div>
+      </div>
+      <div class="toolbar-row" style="justify-content:space-between;">
+        <label style="font-size:0.8rem; color:var(--muted);">Temperament:
+          <select id="selTemperament">
+            <option value="Equal">12-Tone Equal Temperament</option>
+            <option value="Pythagorean">Pythagorean (Pure 3:2 Fifths)</option>
+          </select>
+        </label>
+      </div>
+      <div style="margin-top:8px; font-size:0.78rem; color:var(--muted);" id="tuningReadout">
+        Tonic Frequency: Bb3 = 233.08 Hz &bull; Equal Temperament (A4 = 440 Hz)
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Tintinnabuli Voice Rules</div>
+      <div class="toolbar-row" style="margin-bottom:8px;">
+        <label style="font-size:0.8rem;">T-Voice 1:
+          <select id="selT1Rule">
+            <option value="alt-sup-inf">Alternating (Above / Below)</option>
+            <option value="alt-inf-sup">Alternating (Below / Above)</option>
+            <option value="superior">Superior (Always Above)</option>
+            <option value="inferior">Inferior (Always Below)</option>
+          </select>
+        </label>
+        <label style="font-size:0.8rem;">Pos:
+          <select id="selT1Pos">
+            <option value="1">1st Triad</option>
+            <option value="2" selected>2nd Triad</option>
+          </select>
+        </label>
+      </div>
+      <div class="toolbar-row">
+        <label style="font-size:0.8rem;">T-Voice 2:
+          <select id="selT2Rule">
+            <option value="alt-inf-sup" selected>Alternating (Below / Above)</option>
+            <option value="alt-sup-inf">Alternating (Above / Below)</option>
+            <option value="inferior">Inferior (Always Below)</option>
+            <option value="superior">Superior (Always Above)</option>
+          </select>
+        </label>
+        <label style="font-size:0.8rem;">Pos:
+          <select id="selT2Pos">
+            <option value="1">1st Triad</option>
+            <option value="2" selected>2nd Triad</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span class="section-title" style="margin:0;">12-Pitch Root Transpose</span>
+        <span style="font-size:0.78rem; color:var(--accent);" id="rootReadout">Active Root: Bb</span>
+      </div>
+      <div class="root-grid" id="rootGrid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px; flex-wrap:wrap; gap:10px;">
+        <span class="section-title" style="margin:0;">Cathedral Reverb</span>
+        <div class="toolbar-row">
+          <label style="font-size:0.78rem; color:var(--muted);">Mix:
+            <input type="range" id="rngRevMix" min="0" max="85" value="35" style="width:90px;" />
+          </label>
+          <label style="font-size:0.78rem; color:var(--muted);">Decay:
+            <input type="range" id="rngRevDecay" min="0.5" max="5" step="0.1" value="2.4" style="width:85px;" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+      <span class="section-title" style="margin:0;">Five-Voice Tintinnabuli Ensemble Mixer</span>
+      <button type="button" id="btnDroneCont" class="active">Drone CONT: ON</button>
+    </div>
+    <div class="voice-list" id="voiceList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="scoreModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0; color:var(--accent);" id="scoreModalTitle">Score Breakdown</h3>
+      <div class="toolbar-row">
+        <button type="button" id="btnToggleStepRest">Ensemble Rest (Current Step)</button>
+        <button type="button" id="btnClearRests">Clear All Rests</button>
+        <button type="button" id="btnCloseScore">Close</button>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 0;">Click any note cell to toggle a Rest (REST) for that voice & step.</p>
+    <div id="scoreTableContainer"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="codeModal">
+  <div class="modal-box" style="max-width:540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--accent);">Load Shareable Preset Code</h3>
+      <button type="button" id="btnCloseCode">Close</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">Paste a <code>MARTYRS1:...</code> preset string below to restore an arrangement:</p>
+    <input type="text" id="txtPresetCode" placeholder="MARTYRS1:..." style="width:100%; padding:9px; margin-bottom:10px;" />
+    <div class="toolbar-row" style="justify-content:flex-end;">
+      <button type="button" class="primary" id="btnApplyCode">Apply Preset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
+
