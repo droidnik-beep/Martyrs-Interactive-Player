@@ -33,7 +33,6 @@
     Equal:       Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
     Pythagorean: Array.of(0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78)
   };
-  const CADENCE_STEPS = Array.of(7, 13, 21, 27);
   const PHRASE_STARTS = Array.of(0, 8, 14, 22);
 
   const state = {
@@ -206,106 +205,98 @@
   function synthesizeTone(ctx, dest, freq, startTime, duration, instrument, gainVal, panVal, continuous = false, isDrone = false) {
     const panner = ctx.createStereoPanner();
     panner.pan.setValueAtTime(panVal, startTime);
+
     const env = ctx.createGain();
 
-    const warmthFilter = ctx.createBiquadFilter();
-    warmthFilter.type = 'lowpass';
-    warmthFilter.frequency.setValueAtTime(isDrone ? 720 : 1950, startTime);
-    warmthFilter.Q.setValueAtTime(0.7, startTime);
-
-    env.connect(warmthFilter);
-    warmthFilter.connect(panner);
-    panner.connect(dest);
-
-    const nodes = Array.of();
-    const addOsc = (type, mult, amp, detune = 0, targetNode = env) => {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq * mult, startTime);
-      osc.detune.setValueAtTime(detune, startTime);
-      g.gain.setValueAtTime(amp, startTime);
-      osc.connect(g);
-      g.connect(targetNode);
-      osc.start(startTime);
-      if (!continuous) osc.stop(startTime + duration + 0.6);
-      nodes.push(osc);
-      return osc;
-    };
-
-    let attack = 0.08, release = 0.35;
-    if (isDrone) {
-      attack = 0.22; release = 0.45;
-      warmthFilter.frequency.setValueAtTime(680, startTime);
-      addOsc('sine', 1, 0.58, -3);
-      addOsc('triangle', 1, 0.42, 3);
-      addOsc('sine', 2, 0.44, 0);
-      addOsc('sine', 3, 0.16, 0);
-    } else if (instrument === 'String Ensemble') {
-      attack = 0.18; release = 0.45;
-      warmthFilter.frequency.setValueAtTime(1650, startTime);
-      addOsc('sawtooth', 1, 0.24, -8);
-      addOsc('sawtooth', 1, 0.24, 8);
-      addOsc('triangle', 1, 0.38, 0);
-      addOsc('sine', 2, 0.14, 4);
-    } else if (instrument === 'Pipe Organ') {
-      attack = 0.04; release = 0.28;
-      warmthFilter.frequency.setValueAtTime(2400, startTime);
-      addOsc('sine', 1, 0.48, 0);
-      addOsc('sine', 2, 0.28, 0);
-      addOsc('sine', 0.5, 0.26, 0);
-      addOsc('triangle', 3, 0.09, 0);
-    } else {
-      attack = 0.20; release = 0.48;
-      warmthFilter.frequency.setValueAtTime(1350, startTime);
-
-      const formant1 = ctx.createBiquadFilter();
-      formant1.type = 'bandpass';
-      formant1.frequency.setValueAtTime(520, startTime);
-      formant1.Q.setValueAtTime(2.6, startTime);
-
-      const formant2 = ctx.createBiquadFilter();
-      formant2.type = 'bandpass';
-      formant2.frequency.setValueAtTime(1180, startTime);
-      formant2.Q.setValueAtTime(3.2, startTime);
-
-      const formantMix = ctx.createGain();
-      formantMix.gain.setValueAtTime(0.65, startTime);
-      formant1.connect(formantMix);
-      formant2.connect(formantMix);
-      formantMix.connect(env);
-
-      const sq1 = addOsc('square', 1, 0.34, -6, formant1);
-      const sq2 = addOsc('square', 1, 0.34, 6, formant2);
-      addOsc('square', 1, 0.22, 0, formant1);
-      const body = addOsc('sine', 1, 0.36, 0, env);
-
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      lfo.frequency.setValueAtTime(4.6, startTime);
-      lfoGain.gain.setValueAtTime(5.0, startTime);
-      lfo.connect(lfoGain);
-      lfoGain.connect(sq1.detune);
-      lfoGain.connect(sq2.detune);
-      lfoGain.connect(body.detune);
-      lfo.start(startTime);
-      if (!continuous) lfo.stop(startTime + duration + 0.6);
-      nodes.push(lfo);
-    }
-
-
-    const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.58 : 0.30));
-    env.gain.setValueAtTime(0.0001, startTime);
-    if (continuous) {
-      env.gain.linearRampToValueAtTime(peakGain, startTime + attack);
-    } else {
-      env.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(attack, duration * 0.45));
-      const holdEnd = Math.max(startTime + attack, startTime + duration);
-      env.gain.setValueAtTime(peakGain * 0.94, holdEnd);
-      env.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
-    }
-    return { nodes, env, panner };
-  }
-
+   
+const warmthFilter = ctx.createBiquadFilter();
+warmthFilter.type = 'lowpass';
+warmthFilter.frequency.setValueAtTime(isDrone ? 680 : 1400, startTime);
+warmthFilter.Q.setValueAtTime(0.7, startTime);
+env.connect(warmthFilter);
+warmthFilter.connect(panner);
+panner.connect(dest);
+const nodes = Array.of();
+const addOsc = (type, mult, amp, detune = 0, targetNode = env) => {
+const osc = ctx.createOscillator(), g = ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq * mult, startTime);
+osc.detune.setValueAtTime(detune, startTime);
+g.gain.setValueAtTime(amp, startTime);
+osc.connect(g);
+g.connect(targetNode);
+osc.start(startTime);
+if (!continuous) osc.stop(startTime + duration + 0.35);
+nodes.push(osc);
+return osc;
+};
+let attack = 0.04, release = 0.16;
+if (isDrone) {
+attack = 0.14; release = 0.28;
+warmthFilter.frequency.setValueAtTime(640, startTime);
+addOsc('sine', 1, 0.58, -2);
+addOsc('triangle', 1, 0.42, 2);
+addOsc('sine', 2, 0.44, 0);
+addOsc('sine', 3, 0.16, 0);
+} else if (instrument === 'String Ensemble') {
+attack = 0.06; release = 0.18;
+warmthFilter.frequency.setValueAtTime(1550, startTime);
+addOsc('sawtooth', 1, 0.24, -4);
+addOsc('sawtooth', 1, 0.24, 4);
+addOsc('triangle', 1, 0.38, 0);
+addOsc('sine', 2, 0.14, 2);
+} else if (instrument === 'Pipe Organ') {
+attack = 0.03; release = 0.14;
+warmthFilter.frequency.setValueAtTime(2200, startTime);
+addOsc('sine', 1, 0.48, 0);
+addOsc('sine', 2, 0.28, 0);
+addOsc('sine', 0.5, 0.26, 0);
+addOsc('triangle', 3, 0.09, 0);
+} else {
+attack = 0.04; release = 0.16;
+warmthFilter.frequency.setValueAtTime(1350, startTime);
+const formant1 = ctx.createBiquadFilter();
+formant1.type = 'bandpass';
+formant1.frequency.setValueAtTime(520, startTime);
+formant1.Q.setValueAtTime(2.6, startTime);
+const formant2 = ctx.createBiquadFilter();
+formant2.type = 'bandpass';
+formant2.frequency.setValueAtTime(1180, startTime);
+formant2.Q.setValueAtTime(3.2, startTime);
+const formantMix = ctx.createGain();
+formantMix.gain.setValueAtTime(0.65, startTime);
+formant1.connect(formantMix);
+formant2.connect(formantMix);
+formantMix.connect(env);
+const sq1 = addOsc('square', 1, 0.34, -3, formant1);
+const sq2 = addOsc('square', 1, 0.34, 3, formant2);
+addOsc('square', 1, 0.22, 0, formant1);
+const body = addOsc('sine', 1, 0.36, 0, env);
+const lfo = ctx.createOscillator();
+const lfoGain = ctx.createGain();
+lfo.frequency.setValueAtTime(4.2, startTime);
+lfoGain.gain.setValueAtTime(1.5, startTime);
+lfo.connect(lfoGain);
+lfoGain.connect(sq1.detune);
+lfoGain.connect(sq2.detune);
+lfoGain.connect(body.detune);
+lfo.start(startTime);
+if (!continuous) lfo.stop(startTime + duration + 0.35);
+nodes.push(lfo);
+}
+const peakGain = Math.max(0.0001, gainVal * (isDrone ? 0.58 : 0.30));
+env.gain.setValueAtTime(0.0001, startTime);
+if (continuous) {
+env.gain.linearRampToValueAtTime(peakGain, startTime + attack);
+} else {
+const atk = Math.min(attack, duration * 0.15);
+env.gain.linearRampToValueAtTime(peakGain, startTime + atk);
+const holdEnd = Math.max(startTime + atk, startTime + duration - 0.02);
+env.gain.setValueAtTime(peakGain, holdEnd);
+env.gain.linearRampToValueAtTime(0.0001, holdEnd + release);
+}
+return { nodes, env, panner };
+}
 function stopDrone() {
 if (!activeDroneState || !audioCtx) { activeDroneState = null; return; }
 const d = activeDroneState; activeDroneState = null;
@@ -344,15 +335,15 @@ if (!isHolding) {
 isHolding = true; wasPlayingBeforeHold = isPlaying;
 playSessionId++; clearTimeout(stepTimeoutId); isPlaying = false;
 startHoldNotes(); updateTransportUI(); updateLiveNotes(null);
-    showToast('Fermata Hold ON - Sustaining Step ' + (currentStep + 1));
-  } else {
-    isHolding = false; stopHoldNotes(); updateTransportUI();
-    if (wasPlayingBeforeHold) {
-      wasPlayingBeforeHold = false; ensureAudio(); playSessionId++;
-      isPlaying = true; isPaused = false; updateTransportUI();
-      advanceOneStepAndSchedule(playSessionId);
-    } else showToast('Fermata Hold released');
-  }
+showToast('Fermata Hold ON - Sustaining Step ' + (currentStep + 1));
+} else {
+isHolding = false; stopHoldNotes(); updateTransportUI();
+if (wasPlayingBeforeHold) {
+wasPlayingBeforeHold = false; ensureAudio(); playSessionId++;
+isPlaying = true; isPaused = false; updateTransportUI();
+advanceOneStepAndSchedule(playSessionId);
+} else showToast('Fermata Hold released');
+}
 }
 function startContinuousDrone(midi) {
 stopDrone();
@@ -426,32 +417,30 @@ const el = $('notePill_' + idx), isR = state.voices.at(idx).rests.at(currentStep
 if (el) { el.textContent = isR ? 'REST' : midiToName(it.midi, it.deg); el.classList.toggle('rest-pill', isR); }
 });
 }
-  function refreshRestIndicators() {
-    document.querySelectorAll('.step-tick').forEach((tick, i) => {
-      const anyR = state.voices.some(v => v.rests.at(i));
-      tick.classList.toggle('has-rest', anyR);
-      tick.textContent = anyR ? ((i + 1) + 'R') : (i + 1);
-    });
-    updateLiveNotes(null);
-    if (isHolding) startHoldNotes();
-  }
-
-  function updateTransportUI() {
-    $('btnPlay').classList.toggle('active', isPlaying);
-    $('btnPause').classList.toggle('active', isPaused);
-    $('btnLoop').textContent = 'Loop Play: ' + (state.loop ? 'ON' : 'OFF');
-    $('btnLoop').classList.toggle('active', state.loop);
-    $('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
-    $('btnFermataHold').classList.toggle('active', isHolding);
-    $('btnRetrograde').textContent = 'Retrograde: ' + (state.retrograde ? 'ON' : 'OFF');
-    $('btnRetrograde').classList.toggle('active', state.retrograde);
-    $('btnAbLoop').textContent = 'A/B Loop: ' + (state.abLoop ? 'ON' : 'OFF') + ' (' + (state.loopA + 1) + '-' + (state.loopB + 1) + ')';
-    $('btnAbLoop').classList.toggle('active', state.abLoop);
-    const dir = state.retrograde ? 'Retrograde' : 'Forward';
-    const r = $('stepReadout');
-    r.textContent = isHolding ? ('HOLDING Step ' + (currentStep + 1) + ' / 28') : ('Step ' + (currentStep + 1) + ' / 28 (' + dir + ')');
-    r.classList.toggle('hold-badge', isHolding);
-
+function refreshRestIndicators() {
+document.querySelectorAll('.step-tick').forEach((tick, i) => {
+const anyR = state.voices.some(v => v.rests.at(i));
+tick.classList.toggle('has-rest', anyR);
+tick.textContent = anyR ? ((i + 1) + 'R') : (i + 1);
+});
+updateLiveNotes(null);
+if (isHolding) startHoldNotes();
+}
+function updateTransportUI() {
+$('btnPlay').classList.toggle('active', isPlaying);
+$('btnPause').classList.toggle('active', isPaused);
+$('btnLoop').textContent = 'Loop Play: ' + (state.loop ? 'ON' : 'OFF');
+$('btnLoop').classList.toggle('active', state.loop);
+$('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
+$('btnFermataHold').classList.toggle('active', isHolding);
+$('btnRetrograde').textContent = 'Retrograde: ' + (state.retrograde ? 'ON' : 'OFF');
+$('btnRetrograde').classList.toggle('active', state.retrograde);
+$('btnAbLoop').textContent = 'A/B Loop: ' + (state.abLoop ? 'ON' : 'OFF') + ' (' + (state.loopA + 1) + '-' + (state.loopB + 1) + ')';
+$('btnAbLoop').classList.toggle('active', state.abLoop);
+const dir = state.retrograde ? 'Retrograde' : 'Forward';
+const r = $('stepReadout');
+r.textContent = isHolding ? ('HOLDING Step ' + (currentStep + 1) + ' / 28') : ('Step ' + (currentStep + 1) + ' / 28 (' + dir + ')');
+r.classList.toggle('hold-badge', isHolding);
 $('timelineProgress').style.width = (((currentStep + 1) / 28) * 100) + '%';
 const ab = $('abRegion');
 if (state.loopB > state.loopA) {
@@ -462,66 +451,14 @@ ab.style.opacity = state.abLoop ? '1' : '0.45';
 } else ab.style.display = 'none';
 }
 function updateTuningUI() {
-  $('triadNotesReadout').textContent = getTriadIntervals().map(iv => spellPitchClass((state.rootPc + iv) % 12, iv === 0 ? 0 : (iv === 3 ? 2 : 4)).label).join(' - ');
-  $('rootReadout').textContent = 'Active Root: ' + ROOT_SPECS.at(state.rootPc).label;
-  const tonic = 48 + state.rootPc + ((MODES[state.mode].hypo && state.hypoOctaveUp) ? 12 : 0);
-  $('tuningReadout').textContent = 'Tonic Frequency: ' + midiToName(tonic, 0) + ' = ' + midiToFreq(tonic).toFixed(2) + ' Hz | ' + state.temperament + ' Temperament (A4 = 440 Hz)';
-  updateLiveNotes(null);
-  if (isHolding) startHoldNotes();
+$('triadNotesReadout').textContent = getTriadIntervals().map(iv => spellPitchClass((state.rootPc + iv) % 12, iv === 0 ? 0 : (iv === 3 ? 2 : 4)).label).join(' - ');
+$('rootReadout').textContent = 'Active Root: ' + ROOT_SPECS.at(state.rootPc).label;
+const tonic = 60 + state.rootPc + ((MODES[state.mode].hypo && state.hypoOctaveUp) ? 12 : 0);
+$('tuningReadout').textContent = 'Tonic Frequency: ' + midiToName(tonic, 0) + ' = ' + midiToFreq(tonic).toFixed(2) + ' Hz | ' + state.temperament + ' Temperament (A4 = 440 Hz)';
+updateLiveNotes(null);
+if (isHolding) startHoldNotes();
 }
-
-  function renderVoicesUI() {
-    const list = $('voiceList');
-    list.innerHTML = '';
-    state.voices.forEach((v, idx) => {
-      if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
-      if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
-      const strip = document.createElement('div');
-      strip.className = 'voice-strip';
-      const instOpts = INSTRUMENTS.map(ins => '<option value="' + ins + '"' + (v.instrument === ins ? ' selected' : '') + '>' + ins + '</option>').join('');
-      const octOpts = Array.of(-2, -1, 0, 1, 2).map(o => '<option value="' + o + '"' + (v.oct === o ? ' selected' : '') + '>' + (o > 0 ? '+' + o : o) + '</option>').join('');
-      const panStr = v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100));
-      strip.innerHTML =
-        '<div><div class="voice-name">' + v.name + '</div><span class="note-pill" id="notePill_' + idx + '">Bb3</span></div>' +
-        '<div class="toolbar-row"><button type="button" class="' + (v.solo ? 'warn active' : '') + '" data-act="solo" data-idx="' + idx + '">S</button></div>' +
-        '<select data-act="inst" data-idx="' + idx + '">' + instOpts + '</select>' +
-        '<div class="slider-group"><span>Volume: <strong id="volLbl_' + idx + '">' + Math.round(v.vol * 100) + '%</strong></span><input type="range" min="0" max="100" value="' + Math.round(v.vol * 100) + '" data-act="vol" data-idx="' + idx + '" /></div>' +
-        '<div class="slider-group"><span>Pan: <strong id="panLbl_' + idx + '">' + panStr + '</strong></span><input type="range" min="-100" max="100" value="' + Math.round(v.pan * 100) + '" data-act="pan" data-idx="' + idx + '" /></div>' +
-        '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;"><span style="font-size:0.78rem;color:var(--muted);">Oct:</span><select data-act="oct" data-idx="' + idx + '">' + octOpts + '</select></div>';
-      list.appendChild(strip);
-    });
-    list.querySelectorAll('[data-act]').forEach(el => {
-      const idx = Number(el.dataset.idx), act = el.dataset.act;
-      if (act === 'solo') el.onclick = () => { state.voices.at(idx).solo = !state.voices.at(idx).solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-      else if (act === 'inst') el.onchange = () => { state.voices.at(idx).instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-      else if (act === 'vol') el.oninput = () => {
-        state.voices.at(idx).vol = Number(el.value) / 100;
-        $('volLbl_' + idx).textContent = el.value + '%';
-        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.at(4).vol * 0.55), audioCtx.currentTime, 0.04);
-      };
-      else if (act === 'pan') el.oninput = () => {
-        const val = Number(el.value) / 100; state.voices.at(idx).pan = val;
-        $('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
-        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
-      };
-      else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-    });
-    refreshRestIndicators();
-  }
-function renderRootGrid() {
-const grid = $('rootGrid'); grid.innerHTML = '';
-ROOT_SPECS.forEach(spec => {
-const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = spec.label;
-btn.className = spec.pc === state.rootPc ? 'active' : '';
-btn.onclick = () => { state.rootPc = spec.pc; grid.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', ROOT_SPECS.at(i).pc === state.rootPc)); updateTuningUI(); if (isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); };
-grid.appendChild(btn);
-});
-}
-function downloadBlob(blob, filename) {
-const url = URL.createObjectURL(blob), a = document.createElement('a');
-a.href = url; a.download = filename; a.click();
-setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+  
   function initControls() {
     renderRootGrid();
     $('btnMenuToggle').onclick = (e) => { e.stopPropagation(); $('exportMenu').classList.toggle('open'); };
