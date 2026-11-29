@@ -373,30 +373,32 @@ const el = $('notePill_' + idx), isR = state.voices.at(idx).rests.at(currentStep
 if (el) { el.textContent = isR ? 'REST' : midiToName(it.midi, it.deg); el.classList.toggle('rest-pill', isR); }
 });
 }
-function refreshRestIndicators() {
-document.querySelectorAll('.step-tick').forEach((tick, i) => {
-const anyR = state.voices.some(v => v.rests.at(i));
-tick.classList.toggle('has-rest', anyR);
-tick.textContent = anyR ? ${i + 1}R : (i + 1);
-});
-updateLiveNotes(null);
-if (isHolding) startHoldNotes();
-}
-function updateTransportUI() {
-$('btnPlay').classList.toggle('active', isPlaying);
-$('btnPause').classList.toggle('active', isPaused);
-$('btnLoop').textContent = Loop Play: ${state.loop ? 'ON' : 'OFF'};
-$('btnLoop').classList.toggle('active', state.loop);
-$('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
-$('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
-$('btnRetrograde').textContent = Retrograde: ${state.retrograde ? 'ON' : 'OFF'};
-$('btnRetrograde').classList.toggle('active', state.retrograde);
-$('btnAbLoop').textContent = A/B Loop: ${state.abLoop ? 'ON' : 'OFF'} (${state.loopA + 1}\u2013${state.loopB + 1});
-$('btnAbLoop').classList.toggle('active', state.abLoop);
-const dir = state.retrograde ? 'Retrograde' : 'Forward';
-const r = $('stepReadout');
-r.textContent = isHolding ? ('HOLDING Step ' + (currentStep + 1) + ' / 28') : ('Step ' + (currentStep + 1) + ' / 28 (' + dir + ')');
-r.classList.toggle('hold-badge', isHolding);
+  function refreshRestIndicators() {
+    document.querySelectorAll('.step-tick').forEach((tick, i) => {
+      const anyR = state.voices.some(v => v.rests.at(i));
+      tick.classList.toggle('has-rest', anyR);
+      tick.textContent = anyR ? ((i + 1) + 'R') : (i + 1);
+    });
+    updateLiveNotes(null);
+    if (isHolding) startHoldNotes();
+  }
+
+  function updateTransportUI() {
+    $('btnPlay').classList.toggle('active', isPlaying);
+    $('btnPause').classList.toggle('active', isPaused);
+    $('btnLoop').textContent = 'Loop Play: ' + (state.loop ? 'ON' : 'OFF');
+    $('btnLoop').classList.toggle('active', state.loop);
+    $('btnFermataHold').textContent = isHolding ? 'Fermata Hold: ON' : 'Fermata Hold: OFF';
+    $('btnFermataHold').classList.toggle('active', isHolding);
+    $('btnRetrograde').textContent = 'Retrograde: ' + (state.retrograde ? 'ON' : 'OFF');
+    $('btnRetrograde').classList.toggle('active', state.retrograde);
+    $('btnAbLoop').textContent = 'A/B Loop: ' + (state.abLoop ? 'ON' : 'OFF') + ' (' + (state.loopA + 1) + '-' + (state.loopB + 1) + ')';
+    $('btnAbLoop').classList.toggle('active', state.abLoop);
+    const dir = state.retrograde ? 'Retrograde' : 'Forward';
+    const r = $('stepReadout');
+    r.textContent = isHolding ? ('HOLDING Step ' + (currentStep + 1) + ' / 28') : ('Step ' + (currentStep + 1) + ' / 28 (' + dir + ')');
+    r.classList.toggle('hold-badge', isHolding);
+
 $('timelineProgress').style.width = (((currentStep + 1) / 28) * 100) + '%';
 const ab = $('abRegion');
 if (state.loopB > state.loopA) {
