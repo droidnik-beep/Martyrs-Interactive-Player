@@ -213,16 +213,17 @@
     gap: 10px;
   }
   .voice-list { display: flex; flex-direction: column; gap: 7px; }
-  .voice-strip {
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 9px 12px;
-    display: grid;
-    grid-template-columns: 165px 44px 175px 1fr 135px 110px;
-    gap: 10px;
-    align-items: center;
-  }
+.voice-strip {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  display: grid;
+  grid-template-columns: 165px 76px 175px 1fr 135px 110px;
+  gap: 10px;
+  align-items: center;
+}
+
   @media (max-width: 920px) { .voice-strip { grid-template-columns: 1fr 1fr; } }
   .voice-name { font-weight: 600; font-size: 0.88rem; }
   .note-pill {
