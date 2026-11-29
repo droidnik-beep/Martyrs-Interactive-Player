@@ -122,7 +122,7 @@
 
   function computeArrangement() {
     const modeObj = MODES[state.mode], scale = modeObj.intervals, isHypo = modeObj.hypo;
-    const rootBase = 48 + state.rootPc + ((isHypo && state.hypoOctaveUp) ? 12 : 0);
+    const rootBase = 60 + state.rootPc + ((isHypo && state.hypoOctaveUp) ? 12 : 0);
     const triadInts = getTriadIntervals(), pool = Array.of();
     for (let oct = 1; oct <= 8; oct++) triadInts.forEach(iv => pool.push(oct * 12 + state.rootPc + iv));
     pool.sort((a, b) => a - b);
@@ -138,7 +138,7 @@
         m2: m2Raw + state.voices.at(1).oct * 12,
         t1: pickTintinnabuliNote(m1Raw, pool, state.t1Rule, state.t1Pos, i) + state.voices.at(2).oct * 12,
         t2: pickTintinnabuliNote(m1Raw, pool, state.t2Rule, state.t2Pos, i) + state.voices.at(3).oct * 12,
-        dr: (rootBase - 12) + state.voices.at(4).oct * 12,
+        dr: (rootBase - 24) + state.voices.at(4).oct * 12,
         m1Deg: pat.deg, m2Deg, dur: getStepDurationSec(i)
       };
     });
