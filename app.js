@@ -138,10 +138,12 @@
     pool.sort((a, b) => a - b);
 
     return MELODY_PATTERN.map((pat, i) => {
-      const octOff = (isHypo && pat.deg >= 4 && pat.oct === 0) ? pat.oct - 1 : pat.oct;
-      const m1Raw = rootBase + scale.at(pat.deg) + octOff * 12;
+      const m1Raw = rootBase + scale.at(pat.deg) + pat.oct * 12;
       const pat2 = M2_PATTERN.at(i);
-      const octOff2 = (isHypo && pat2.deg >= 4 && pat2.oct === 0) ? pat2.oct - 1 : pat2.oct;
+      let octOff2 = pat2.oct;
+      if (isHypo) {
+        octOff2 = (pat2.deg >= 1) ? (pat2.oct - 1) : pat2.oct;
+      }
       const m2Raw = rootBase + scale.at(pat2.deg) + octOff2 * 12;
       return {
         stepIdx: i,
@@ -154,6 +156,7 @@
       };
     });
   }
+
 
 
   function getOrderedStepIndices() {
