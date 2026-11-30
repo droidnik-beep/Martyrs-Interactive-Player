@@ -525,25 +525,6 @@ if (isHolding) startHoldNotes();
     refreshRestIndicators();
   }
 
-    list.querySelectorAll('[data-act]').forEach(el => {
-      const idx = Number(el.dataset.idx), act = el.dataset.act;
-      if (act === 'solo') el.onclick = () => { state.voices.at(idx).solo = !state.voices.at(idx).solo; renderVoicesUI(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-      else if (act === 'inst') el.onchange = () => { state.voices.at(idx).instrument = el.value; if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-      else if (act === 'vol') el.oninput = () => {
-        state.voices.at(idx).vol = Number(el.value) / 100;
-        $('volLbl_' + idx).textContent = el.value + '%';
-        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.env.gain.setTargetAtTime(Math.max(0.0001, state.voices.at(4).vol * 0.55), audioCtx.currentTime, 0.04);
-      };
-      else if (act === 'pan') el.oninput = () => {
-        const val = Number(el.value) / 100; state.voices.at(idx).pan = val;
-        $('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
-        if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
-      };
-      else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
-    });
-    refreshRestIndicators();
-  }
-
   function renderRootGrid() {
     const grid = $('rootGrid'); grid.innerHTML = '';
     ROOT_SPECS.forEach(spec => {
