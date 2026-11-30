@@ -321,7 +321,7 @@
   <header>
     <div>
       <h1>Martyrs (Scottish Psalter, 1615) — Tintinnabuli Modal Player</h1>
-      <p>Arvo Pärt-inspired 5-voice tintinnabuli engine across 8 church modes & historical temperaments</p>
+      <p>Arvo Pärt-inspired 5-voice tintinnabuli engine across 6 church modes & historical temperaments</p>
     </div>
     <div class="toolbar-row">
       <button type="button" id="btnViewScore">View Score</button>
@@ -393,18 +393,19 @@
         <span style="font-size:0.78rem; color:var(--muted);" id="patternHint">Switch to 6/8 to hear alternating pattern</span>
       </div>
 
-      <div class="stack-block">
-        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:240px;">
-          <span class="section-title" style="margin:0;">Tempo</span>
-          <input type="range" id="rngTempo" min="20" max="140" value="54" style="flex:1;" />
-          <strong id="tempoVal" style="min-width:64px;">54 BPM</strong>
-        </div>
-        <div class="toolbar-row">
-          <button type="button" id="btnBpm27">27 BPM</button>
-          <button type="button" id="btnBpm54">54 BPM</button>
-          <button type="button" id="btnBpm108">108 BPM</button>
-        </div>
-      </div>
+   <div class="stack-block">
+     <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:240px;">
+       <span class="section-title" style="margin:0;">Tempo</span>
+       <input type="range" id="rngTempo" min="20" max="140" value="60" style="flex:1;" />
+       <strong id="tempoVal" style="min-width:64px;">60 BPM</strong>
+     </div>
+     <div class="toolbar-row">
+       <button type="button" id="btnBpm30">30 BPM</button>
+       <button type="button" id="btnBpm60">60 BPM</button>
+       <button type="button" id="btnBpm90">90 BPM</button>
+     </div>
+   </div>
+
     </div>
   </div>
 
