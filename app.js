@@ -50,7 +50,7 @@
       { id: 't2', name: 'T-Voice 2 (Bell 2)', instrument: 'Cathedral Choir', vol: 0.30, pan: 0.45,  oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) },
       { id: 'dr', name: 'Drone (Pedal)',      instrument: 'Cathedral Choir', vol: 0.30, pan: 0.0,   oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) }
     )
-
+ };
 
   let isPlaying = false, isPaused = false, isHolding = false, wasPlayingBeforeHold = false;
   let currentStep = 0, playSessionId = 0, stepTimeoutId = null;
