@@ -34,6 +34,7 @@
     Pythagorean: Array.of(0, -9.78, 3.91, -5.87, 7.82, -1.96, -11.73, 1.96, -7.82, 5.87, -3.91, 9.78)
   };
   const PHRASE_STARTS = Array.of(0, 8, 14, 22);
+  const VOICE_COLORS = Array.of('#d4a359', '#5899e2', '#4ec98b', '#c678dd', '#e06c75');
 
   const state = {
     mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
