@@ -37,6 +37,8 @@
   const VOICE_COLORS = Array.of('#d4a359', '#5899e2', '#4ec98b', '#c678dd', '#e06c75');
 
   const state = {
+
+  const state = {
     mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
     temperament: 'Equal', a4Hz: 440, tempo: 54, timeSignature: '4/4',
     compoundPattern: 'long-short', noteSustain: 105, loop: true, retrograde: false,
