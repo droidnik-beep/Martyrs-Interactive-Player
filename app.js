@@ -437,15 +437,47 @@ const el = $('notePill_' + idx), isR = state.voices.at(idx).rests.at(currentStep
 if (el) { el.textContent = isR ? 'REST' : midiToName(it.midi, it.deg); el.classList.toggle('rest-pill', isR); }
 });
 }
-function refreshRestIndicators() {
-document.querySelectorAll('.step-tick').forEach((tick, i) => {
-const anyR = state.voices.some(v => v.rests.at(i));
-tick.classList.toggle('has-rest', anyR);
-tick.textContent = anyR ? ((i + 1) + 'R') : (i + 1);
-});
-updateLiveNotes(null);
-if (isHolding) startHoldNotes();
-}
+  function renderTimelineDots() {
+    const layer = $('voiceDotsLayer');
+    if (!layer) return;
+    const arr = computeArrangement();
+    const keys = Array.of('m1', 'm2', 't1', 't2', 'dr');
+    let minM = 127, maxM = 0;
+    arr.forEach(s => {
+      keys.forEach((k, vIdx) => {
+        if (!state.voices.at(vIdx).rests.at(s.stepIdx) && isVoiceAudible(vIdx)) {
+          if (s[k] < minM) minM = s[k];
+          if (s[k] > maxM) maxM = s[k];
+        }
+      });
+    });
+    if (maxM <= minM) { minM = 36; maxM = 84; }
+    const span = Math.max(12, maxM - minM);
+    let html = '';
+    arr.forEach((s, i) => {
+      const leftPct = ((i + 0.5) / 28) * 100;
+      keys.forEach((k, vIdx) => {
+        if (state.voices.at(vIdx).rests.at(i) || !isVoiceAudible(vIdx)) return;
+        const norm = (s[k] - minM) / span;
+        const topPct = 92 - norm * 84;
+        html += '<span class="voice-dot" style="left:' + leftPct.toFixed(2) + '%;top:' + topPct.toFixed(1) + '%;background:' + VOICE_COLORS.at(vIdx) + ';"></span>';
+      });
+    });
+    layer.innerHTML = html;
+  }
+
+  function refreshRestIndicators() {
+    document.querySelectorAll('.step-tick').forEach((tick, i) => {
+      const anyR = state.voices.some(v => v.rests.at(i));
+      tick.classList.toggle('has-rest', anyR);
+      tick.textContent = anyR ? ((i + 1) + 'R') : (i + 1);
+    });
+    updateLiveNotes(null);
+    renderTimelineDots();
+    if (isHolding) startHoldNotes();
+  }
+
+  
 function updateTransportUI() {
 $('btnPlay').classList.toggle('active', isPlaying);
 $('btnPause').classList.toggle('active', isPaused);
