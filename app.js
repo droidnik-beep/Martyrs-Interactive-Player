@@ -39,7 +39,7 @@
   const state = {
 
     mode: 'Phrygian', rootPc: 10, hypoOctaveUp: false, triadQuality: 'minor',
-    temperament: 'Equal', a4Hz: 440, tempo: 54, timeSignature: '4/4',
+    temperament: 'Equal', a4Hz: 440, tempo: 60, timeSignature: '4/4',
     compoundPattern: 'long-short', noteSustain: 105, loop: true, retrograde: false,
     abLoop: false, loopA: 6, loopB: 9, t1Rule: 'alt-sup-inf', t1Pos: 2,
     t2Rule: 'alt-inf-sup', t2Pos: 2, droneContinuous: true, revMix: 0.35, revDecay: 2.4,
@@ -666,9 +666,10 @@ ab.style.opacity = state.abLoop ? '1' : '0.45';
     $('rngSustain').oninput = () => { state.noteSustain = Number($('rngSustain').value); $('sustainVal').textContent = state.noteSustain + '%'; };
     const setTempo = (bpm) => { state.tempo = bpm; $('rngTempo').value = bpm; $('tempoVal').textContent = bpm + ' BPM'; };
     $('rngTempo').oninput = (e) => setTempo(Number(e.target.value));
-    $('btnBpm27').onclick = () => setTempo(27);
-    $('btnBpm54').onclick = () => setTempo(54);
-    $('btnBpm108').onclick = () => setTempo(108);
+    $('btnBpm30').onclick = () => setTempo(30);
+    $('btnBpm60').onclick = () => setTempo(60);
+    $('btnBpm90').onclick = () => setTempo(90);
+
 
     $('selT1Rule').onchange = (e) => { state.t1Rule = e.target.value; updateLiveNotes(null); if (isHolding) startHoldNotes(); };
     $('selT1Pos').onchange  = (e) => { state.t1Pos = Number(e.target.value); updateLiveNotes(null); if (isHolding) startHoldNotes(); };
