@@ -16,8 +16,8 @@
     Hypodorian:   { intervals: Array.of(0, 2, 3, 5, 7, 9, 10), hypo: true  },
     Aeolian:      { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: false },
     Hypoaeolian:  { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: true  },
-    Phrygian:     { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: false },
-    Hypophrygian: { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: true  }
+    Phrygian:     { intervals: .of(0, 1, 3, 5, 7, 8, 10), hypo: false },
+    Hypophrygian: { intervals: .of(0, 1, 3, 5, 7, 8, 10), hypo: true  }
   };
   const MELODY_PATTERN = Array.of(
     { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
@@ -42,13 +42,13 @@
     abLoop: false, loopA: 6, loopB: 9, t1Rule: 'alt-sup-inf', t1Pos: 2,
     t2Rule: 'alt-inf-sup', t2Pos: 2, droneContinuous: true, revMix: 0.35, revDecay: 2.4,
     voices: Array.of(
-      { id: 'm1', name: 'M-Voice 1 (Melody)', instrument: 'Cathedral Choir', vol: 0.85, pan: -0.15, oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 'm2', name: 'M-Voice 2 (Mirror)', instrument: 'Cathedral Choir', vol: 0.72, pan: 0.15,  oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 't1', name: 'T-Voice 1 (Bell 1)', instrument: 'Cathedral Choir', vol: 0.75, pan: -0.45, oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 't2', name: 'T-Voice 2 (Bell 2)', instrument: 'Cathedral Choir', vol: 0.75, pan: 0.45,  oct: 0, solo: false, rests: new Array(28).fill(false) },
-      { id: 'dr', name: 'Drone (Pedal)',      instrument: 'Cathedral Choir', vol: 0.85, pan: 0.0,   oct: 0, solo: false, rests: new Array(28).fill(false) }
+      { id: 'm1', name: 'M-Voice 1 (Melody)', instrument: 'Cathedral Choir', vol: 0.80, pan: -0.15, oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) },
+      { id: 'm2', name: 'M-Voice 2 (Mirror)', instrument: 'Cathedral Choir', vol: 0.80, pan: 0.15,  oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) },
+      { id: 't1', name: 'T-Voice 1 (Bell 1)', instrument: 'Cathedral Choir', vol: 0.30, pan: -0.45, oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) },
+      { id: 't2', name: 'T-Voice 2 (Bell 2)', instrument: 'Cathedral Choir', vol: 0.30, pan: 0.45,  oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) },
+      { id: 'dr', name: 'Drone (Pedal)',      instrument: 'Cathedral Choir', vol: 0.30, pan: 0.0,   oct: 0, solo: false, muted: false, rests: new Array(28).fill(false) }
     )
-  };
+
 
   let isPlaying = false, isPaused = false, isHolding = false, wasPlayingBeforeHold = false;
   let currentStep = 0, playSessionId = 0, stepTimeoutId = null;
