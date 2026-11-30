@@ -16,8 +16,8 @@
     Hypodorian:   { intervals: Array.of(0, 2, 3, 5, 7, 9, 10), hypo: true  },
     Aeolian:      { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: false },
     Hypoaeolian:  { intervals: Array.of(0, 2, 3, 5, 7, 8, 10), hypo: true  },
-    Phrygian:     { intervals: .of(0, 1, 3, 5, 7, 8, 10), hypo: false },
-    Hypophrygian: { intervals: .of(0, 1, 3, 5, 7, 8, 10), hypo: true  }
+    Phrygian:     { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: false },
+    Hypophrygian: { intervals: Array.of(0, 1, 3, 5, 7, 8, 10), hypo: true  }
   };
   const MELODY_PATTERN = Array.of(
     { deg: 0, oct: 0 }, { deg: 2, oct: 0 }, { deg: 4, oct: 0 }, { deg: 3, oct: 0 },
