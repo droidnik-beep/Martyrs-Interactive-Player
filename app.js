@@ -519,13 +519,15 @@ ab.style.opacity = state.abLoop ? '1' : '0.45';
       if (!INSTRUMENTS.includes(v.instrument)) v.instrument = 'Cathedral Choir';
       if (typeof v.muted !== 'boolean') v.muted = false;
       if (!Array.isArray(v.rests) || v.rests.length !== 28) v.rests = new Array(28).fill(false);
+      const vColor = VOICE_COLORS.at(idx);
       const strip = document.createElement('div');
       strip.className = 'voice-strip';
+      strip.style.borderLeft = '4px solid ' + vColor;
       const instOpts = INSTRUMENTS.map(ins => '<option value="' + ins + '"' + (v.instrument === ins ? ' selected' : '') + '>' + ins + '</option>').join('');
       const octOpts = Array.of(-2, -1, 0, 1, 2).map(o => '<option value="' + o + '"' + (v.oct === o ? ' selected' : '') + '>' + (o > 0 ? '+' + o : o) + '</option>').join('');
       const panStr = v.pan === 0 ? 'C' : (v.pan < 0 ? 'L' + Math.abs(Math.round(v.pan * 100)) : 'R' + Math.round(v.pan * 100));
       strip.innerHTML =
-        '<div><div class="voice-name">' + v.name + '</div><span class="note-pill" id="notePill_' + idx + '">Bb4</span></div>' +
+        '<div><div class="voice-name"><span class="voice-color-dot" style="background:' + vColor + ';"></span>' + v.name + '</div><span class="note-pill" id="notePill_' + idx + '" style="color:' + vColor + ';border:1px solid ' + vColor + '44;">Bb4</span></div>' +
         '<div class="toolbar-row" style="gap:4px;"><button type="button" class="' + (v.solo ? 'warn active' : '') + '" data-act="solo" data-idx="' + idx + '">S</button><button type="button" class="' + (v.muted ? 'danger' : '') + '" data-act="mute" data-idx="' + idx + '">M</button></div>' +
         '<select data-act="inst" data-idx="' + idx + '">' + instOpts + '</select>' +
         '<div class="slider-group"><span>Volume: <strong id="volLbl_' + idx + '">' + Math.round(v.vol * 100) + '%</strong></span><input type="range" min="0" max="100" value="' + Math.round(v.vol * 100) + '" data-act="vol" data-idx="' + idx + '" /></div>' +
@@ -558,10 +560,11 @@ ab.style.opacity = state.abLoop ? '1' : '0.45';
         $('panLbl_' + idx).textContent = val === 0 ? 'C' : (val < 0 ? 'L' + Math.abs(el.value) : 'R' + el.value);
         if (idx === 4 && activeDroneState && audioCtx) activeDroneState.panner.pan.setTargetAtTime(val, audioCtx.currentTime, 0.04);
       };
-      else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
+      else if (act === 'oct') el.onchange = () => { state.voices.at(idx).oct = Number(el.value); updateLiveNotes(null); renderTimelineDots(); if (idx === 4 && isPlaying) startContinuousDrone(computeArrangement().at(currentStep).dr); if (isHolding) startHoldNotes(); };
     });
     refreshRestIndicators();
   }
+
 
   function renderRootGrid() {
     const grid = $('rootGrid'); grid.innerHTML = '';
